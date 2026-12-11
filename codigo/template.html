@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<!--__FAVICON__-->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel de Análise de Acidentes em Rodovias – v5</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Exo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<style>
+/*__CSS_V4__*/
+/* ---- ajustes da v5 */
+.filters{grid-template-columns:.75fr .75fr 1.45fr .8fr 1.7fr auto}
+.vm .vin{display:flex;gap:6px;align-items:center;margin-bottom:2px}
+.vm .vin input{width:100%;height:26px;border:1px solid #DAD5DD;border-radius:6px;padding:0 6px;font-size:.8rem;text-align:right}
+.vm .vin span{color:var(--txt2);font-size:.8rem}
+.vm .dual{height:22px}.vm .dual::before{top:9px}.vm .dual input{top:2px}
+.kpis .card .kpi-s{max-width:260px}
+.bloco{display:flex;align-items:baseline;gap:12px;margin:18px 0 8px;flex-wrap:wrap}
+.bloco h2{margin:0;font-size:1.05rem;color:var(--roxo);letter-spacing:.03em}
+.bloco .sub{margin:0}
+.nota-env{background:#FAF7FB;border:1px solid #EEE4F1;border-radius:8px;padding:8px 12px;font-size:.8rem;color:var(--txt2);line-height:1.5;margin-bottom:12px}
+.nota-env b{color:var(--roxo)}
+.chart.alto{height:300px}
+.bloco-mes{margin-bottom:12px}
+.row.rbr{grid-template-columns:1fr 1.15fr}
+.segs{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+#tip{z-index:20001!important}
+#rel{display:none}
+body.rel-on{overflow:hidden}
+body.rel-on #rel{display:block;position:fixed;inset:0;z-index:21000;background:rgba(40,36,44,.94);overflow:auto;padding:0 0 40px}
+.rel-bar{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:10px 22px;background:#fff;border-bottom:1px solid #ECEAE6;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+.rel-bar span{display:block;font-size:.8rem;color:#5F5A63}.rel-bar .btn{margin-left:8px}
+.rel-pg{width:210mm;max-width:calc(100% - 24px);margin:22px auto;background:#fff;padding:14mm 12mm;box-shadow:0 6px 30px rgba(0,0,0,.35);color:#1A1A1A;font-size:10.5pt;line-height:1.45}
+.rel-capa{border-bottom:3px solid #65266D;padding-bottom:10px;margin-bottom:14px}.rel-capa .logo{height:44px;width:auto}
+.rel-capa h1{font-size:18pt;color:#65266D;margin:8px 0 4px}.rel-meta{font-size:9pt;color:#5F5A63}
+.rel-sec{margin:0 0 16px;break-inside:avoid;page-break-inside:avoid}
+.rel-sec h3{font-size:12pt;color:#65266D;margin:0 0 2px}.rel-sub{font-size:8.5pt;color:#5F5A63;margin-bottom:6px}
+.rel-sec p{margin:6px 0 0;text-align:justify}.rel-fig svg{display:block;max-width:100%;height:auto}
+.rel-bloco{font-size:14pt;color:#65266D;border-top:2px solid #ECEAE6;padding-top:10px;margin:20px 0 4px;break-after:avoid}
+.rel-nota{font-size:9pt;color:#5F5A63;margin:0 0 12px}
+.rel-filtros{border-collapse:collapse;width:100%;font-size:9.5pt}.rel-filtros th{text-align:left;width:32%;padding:3px 8px;background:#F6F4F7;border-bottom:1px solid #fff;color:#65266D}.rel-filtros td{padding:3px 8px;border-bottom:1px solid #ECEAE6}
+.rel-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.rel-kpis div{border:1px solid #ECEAE6;border-left:4px solid #65266D;border-radius:6px;padding:6px 10px}.rel-kpis span{display:block;font-size:8.5pt;color:#5F5A63}.rel-kpis b{font-size:15pt;color:#65266D}
+.rel-leg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:8.5pt;color:#5F5A63;margin:4px 0}.rel-leg i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.rel-aviso{color:#B3261E}.rel-met p{font-size:8.5pt;color:#5F5A63}
+@media print{
+  @page{size:A4;margin:10mm}
+  body.rel-on > *:not(#rel){display:none!important}
+  body.rel-on{overflow:visible;background:#fff}
+  body.rel-on #rel{position:static;background:#fff;overflow:visible;padding:0}
+  .rel-bar{display:none!important}
+  .rel-pg{width:auto;max-width:none;margin:0;padding:0;box-shadow:none}
+  #rel *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+.mlimpa a{color:#B3261E!important;font-weight:700}
+.card.tem-fs{position:relative}
+.card.cheia{display:flex;flex-direction:column}
+.card.cheia > *{flex:0 0 auto}
+.card.cheia > .fs-alvo{flex:1 1 0;min-height:0}
+.card.tem-fs > .cardhead,.card.tem-fs > .sec{padding-right:66px}
+.bfs{position:absolute;top:8px;right:8px;width:26px;height:26px;border:1px solid #DAD5DD;border-radius:6px;background:#fff;color:var(--roxo);cursor:pointer;font-size:14px;line-height:1;z-index:5;display:flex;align-items:center;justify-content:center}
+.bfs:hover{background:var(--roxo);color:#fff}
+.bimg{position:absolute;top:8px;right:40px;width:26px;height:26px;border:1px solid #DAD5DD;border-radius:6px;background:#fff;color:var(--roxo);cursor:pointer;font-size:15px;line-height:1;z-index:5;display:flex;align-items:center;justify-content:center}
+.bimg:hover{background:var(--roxo);color:#fff}.bimg:disabled{opacity:.6;cursor:wait}
+.card.cheia{position:fixed;inset:14px;z-index:19000;margin:0!important;overflow:auto;box-shadow:0 10px 40px rgba(40,20,45,.35)}
+body.fs-on::after{content:"";position:fixed;inset:0;background:rgba(26,26,26,.45);z-index:18990}
+@media (max-width:1100px){.filters{grid-template-columns:1fr 1fr}.row.rbr{grid-template-columns:1fr}}
+@media (max-width:640px){.filters{grid-template-columns:1fr}.kpi-v{font-size:1.35rem}.hdr .pilt{max-width:none}}
+</style>
+</head>
+<body>
+<div class="loading" id="loading"><div class="spin"></div><div id="loadmsg">Carregando base de dados…</div></div>
+<div id="tip"></div>
+<button id="maisAbaixo" type="button" title="Há mais conteúdo abaixo">Mais informações abaixo <span>↓</span></button>
+<div class="wrap">
+  <div class="hdr">
+    __LOGO__
+    <div class="ht">
+      <h1>PAINEL DE ANÁLISE DE ACIDENTES EM RODOVIAS</h1>
+      <p>Inteligência territorial e análise de indicadores de segurança viária</p>
+      <div class="periodo"><span class="base">Base de análise: __PERIODO__</span><span class="tag">Versão 5 · 2026 com dados até outubro</span></div>
+    </div>
+    <div class="pilt"><b>PILT</b><span><em>Estudo desenvolvido pela</em>Plataforma de Infraestrutura em Logística de Transportes</span></div>
+  </div>
+  <div class="nav"><button data-goto="pgIntro" class="on">Introdução</button><button data-goto="pgPainel">Painel</button></div>
+  <div id="pgIntro" class="page">
+    <div class="intro-grid">
+      <div class="card intro-main">
+        <div class="eyebrow">Sobre o estudo</div>
+        <h2>Acidentes nas rodovias federais fiscalizadas pela PRF, de 2018 a 2026</h2>
+        <p>Este painel analisa os acidentes de trânsito registrados pela <b>Polícia Rodoviária Federal (PRF)</b> nas rodovias federais. Os dados vêm da base de acidentes publicada no <a href="https://www.gov.br/prf/pt-br/acesso-a-informacao/dados-abertos/dados-abertos-da-prf" target="_blank" rel="noopener">Portal de Dados Abertos da PRF</a>.</p>
+        <p>A base de análise vai de <b>__DATA_MIN__ a __DATA_MAX__</b>. Cada acidente foi associado ao trecho rodoviário de referência do <b>Plano Nacional de Contagem de Tráfego (PNCT/DNIT)</b>, de onde vêm o volume de tráfego (VMDA) e a extensão usados nos indicadores, e ao <b>município</b> em que ocorreu, por associação espacial com a malha municipal (código <code>cd_mun</code>). Nesta versão não há distinção entre rodovias sob gestão pública e concedidas.</p>
+        <p>A análise considera apenas os acidentes ocorridos em <b>trechos rodoviários com volume médio diário (VMDA) igual ou superior a 1.000 veículos/dia</b>.</p>
+        <div class="aviso"><b>Atenção:</b> os dados de <b>2026</b> vão apenas até <b>outubro</b>. Ao comparar anos, considere que 2026 é um ano parcial. Além disso, os gráficos de pessoas e veículos usam a base de envolvidos, que tem granularidade própria (veja “Envolvidos” em Conceitos).</div>
+        <div class="nums">
+          <div><span>__N_ACID__</span>acidentes na base</div>
+          <div><span>2018–2026</span>horizonte de análise</div>
+          <div><span>__N_UF__</span>unidades da federação</div>
+          <div><span>__N_BR__</span>rodovias federais (BRs)</div>
+        </div>
+        <button class="btn cta" data-goto="pgPainel">Acessar o painel →</button>
+      </div>
+      <div class="card intro-side">
+        <div class="eyebrow">Como usar</div>
+        <ul>
+          <li>Escolha um ano por vez e use os filtros de UF, município, BR e a faixa de VMDA no topo do painel. As listas se restringem umas às outras: ao escolher uma UF, só aparecem os municípios e BRs dela.</li>
+          <li>Clique em barras, fatias, municípios do mapa ou linhas da tabela para filtrar o painel inteiro. Clique de novo para remover.</li>
+          <li>Os filtros de pessoas e veículos (tipo de veículo, envolvimento, faixa etária e sexo) restringem os acidentes aos que têm ao menos um envolvido com a característica escolhida.</li>
+          <li>No mapa, alterne entre o fundo de ruas e o de satélite e passe o mouse sobre as rodovias do SNV para ver suas características.</li>
+          <li>Exporte os acidentes filtrados para CSV ou Excel na tabela detalhada.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="eyebrow">Conceitos</div>
+      <dl class="conceitos">
+        <dt>Acidente de trânsito</dt>
+        <dd>“Todo evento que resulte em dano ao veículo ou à sua carga e/ou em lesões a pessoas e/ou animais, e que possa trazer dano material ou prejuízos ao trânsito ou ao meio ambiente, em que pelo menos uma das partes está em movimento nas vias terrestres ou em áreas abertas ao público”, segundo a ABNT NBR 10697/2020.</dd>
+        <dt>Área de estudo</dt>
+        <dd>Toda a rede de rodovias fiscalizadas pela Polícia Rodoviária Federal (PRF) no horizonte temporal de análise, restrita aos trechos com VMDA (PNCT) igual ou superior a 1.000 veículos/dia.</dd>
+        <dt>Horizonte temporal de análise</dt>
+        <dd>De 2018 a 2026. Em 2026, há dados de janeiro a outubro.</dd>
+        <dt>Base de dados</dt>
+        <dd>Disponível na seção de dados abertos do portal da PRF na internet. A base de acidentes tem um registro por acidente (identificador <code>id</code>), totalizando __N_ACID__ acidentes. O total de acidentes do painel é sempre a contagem de identificadores únicos, e as médias de TAC e TSAC PNCT são calculadas diretamente sobre essa base, sem duplicações.</dd>
+        <dt>Envolvidos (pessoas e veículos)</dt>
+        <dd>A base de envolvidos traz, para cada acidente, as combinações <b>distintas</b> de tipo de veículo, tipo de envolvimento, idade e sexo. Duas pessoas com as mesmas características no mesmo acidente aparecem como um único registro, por isso cada linha é um <b>perfil de envolvido</b>, e não necessariamente uma pessoa. São __N_REG__ registros, frente a __N_PES__ pessoas informadas na base de acidentes. Os gráficos de tipo de envolvimento, faixa etária e sexo contam esses registros; o gráfico de tipo de veículo conta acidentes distintos com cada tipo de veículo; e o gráfico de severidade usa as contagens de pessoas da própria base de acidentes. Nenhum desses gráficos multiplica acidentes ou pessoas pelo relacionamento entre as tabelas.</dd>
+        <dt>Faixa etária</dt>
+        <dd>Construída a partir do campo idade. Idades acima de 110 anos, idade zero de condutores, testemunhas e cavaleiros (ou de pessoas sem sexo informado) e condutores com menos de 10 anos são tratados como <b>não informados</b> e ficam fora das faixas válidas. Idade zero de passageiros e pedestres com sexo informado é considerada válida (menos de 1 ano).</dd>
+        <dt>Ferramentas computacionais</dt>
+        <dd>Software de banco de dados PostgreSQL/PostGIS; software de geoprocessamento QGIS; Python para preparação dos dados do painel.</dd>
+      </dl>
+    </div>
+
+    <div class="card">
+      <div class="eyebrow">Indicadores</div>
+      <div class="ind-grid">
+        <div class="ind">
+          <h3>Número absoluto de ocorrências de acidentes (NAc)</h3>
+          <p>Indicador absoluto utilizado para quantificar os acidentes por local de ocorrência em um determinado horizonte temporal. No painel, é a contagem de identificadores únicos de acidentes.</p>
+          <div class="formula">NAc = contagem de <code>id</code> distintos</div>
+        </div>
+        <div class="ind">
+          <h3>Taxa de acidentes (TAC PNCT)</h3>
+          <p>Indicador que neutraliza a influência do volume de tráfego de uma via no total de acidentes na mesma, pois locais com volumes elevados tendem a apresentar maior número de acidentes. Cada acidente recebe o valor da taxa do seu trecho PNCT; o painel apresenta a média desses valores.</p>
+          <div class="formula">TAC = <span class="frac"><span>10<sup>6</sup></span><span>365 × VMDA<sub>PNCT</sub> × extensão<sub>PNCT</sub></span></span></div>
+          <pre>tac_pnct = 10^6 / (365 * vmda_pnct_total * vl_extensao_pnct)</pre>
+        </div>
+        <div class="ind">
+          <h3>Taxa de severidade dos acidentes (TSAC PNCT)</h3>
+          <p>Indicador que, além de neutralizar a influência do volume de tráfego (como o anterior), pondera cada acidente, atribuindo-lhe um peso conforme sua gravidade (UPS).</p>
+          <div class="formula">TSAC = <span class="frac"><span>UPS × 10<sup>6</sup></span><span>365 × VMDA<sub>PNCT</sub> × extensão<sub>PNCT</sub></span></span></div>
+          <pre>tsac_pnct = tac_pnct * valor_peso</pre>
+        </div>
+      </div>
+      <div class="legenda-form">
+        <div><b>VMDA<sub>PNCT</sub></b>: volume médio diário anual de veículos no trecho de referência do PNCT (vmda_pnct_total). <b>Extensão<sub>PNCT</sub></b>: comprimento do trecho, em km (vl_extensao_pnct). <b>365</b>: dias do ano. <b>10<sup>6</sup></b>: expressa o resultado em acidentes por milhão de veículos × km. Os cartões do painel mostram a <b>média</b> de TAC e TSAC PNCT dos acidentes filtrados.</div>
+        <table class="ups">
+          <thead><tr><th>Situação do acidente</th><th>Peso UPS</th></tr></thead>
+          <tbody>
+            <tr><td>Com pelo menos uma morte (AVF)</td><td>13</td></tr>
+            <tr><td>Atropelamento com feridos (ATR)</td><td>6</td></tr>
+            <tr><td>Com feridos (ACF)</td><td>4</td></tr>
+            <tr><td>Sem feridos e sem mortes (ADM)</td><td>1</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="foot">Fonte: Polícia Rodoviária Federal – Portal de Dados Abertos · Tráfego: PNCT (DNIT) · Malha rodoviária: SNV 2024.01 (DNIT) · Malha municipal: IBGE. Estudo desenvolvido pela Plataforma de Infraestrutura em Logística de Transportes – PILT.</div>
+  </div>
+
+  <div id="pgPainel" class="page">
+
+  <div class="stick" id="stick">
+  <div class="card">
+    <div class="filters">
+      <div class="fl"><label for="fAno">Ano</label><select id="fAno"></select></div>
+      <div class="fl"><label>UF</label><div class="ms" id="msUF"></div></div>
+      <div class="fl"><label>Município</label><div class="ms" id="msMun"></div></div>
+      <div class="fl"><label>BR</label><div class="ms" id="msBR"></div></div>
+      <div class="fl vm"><label>VMDA (veíc./dia): <span id="vmTxt"></span></label>
+        <div class="vin"><input type="number" id="vmMinI" min="0" step="100" aria-label="VMDA mínimo"><span>a</span><input type="number" id="vmMaxI" min="0" step="100" aria-label="VMDA máximo"></div>
+        <div class="dual"><input type="range" id="vmLo" min="0" max="1000" value="0" aria-label="VMDA mínimo"><input type="range" id="vmHi" min="0" max="1000" value="1000" aria-label="VMDA máximo"></div></div>
+      <div class="btns">
+        <button class="btn" id="bLimpar" title="Remove todos os filtros e seleções e volta ao ano mais recente">Limpar filtros</button>
+        <button class="btn" id="bLimparG" title="Remove as seleções feitas com clique nos gráficos e no mapa (municípios), mantendo ano, UF, BR e VMDA">Limpar seleções dos gráficos e do mapa</button>
+        <button class="btn cta" id="bRel" title="Monta um relatório com o mapa, os gráficos e textos explicativos do contexto filtrado, com prévia e exportação em PDF">Exportar relatório (PDF)</button>
+      </div>
+    </div>
+  </div>
+  <div class="chips" id="chips"></div>
+  </div>
+
+  <div class="kpis">
+    <div class="card"><div class="kpi-t"><div class="kpi-l">Total de acidentes <span class="info" data-tip="Quantidade de acidentes únicos (identificadores id distintos) que atendem aos filtros ativos.">ⓘ</span></div><div class="kpi-s" id="kTotS"></div></div><div class="kpi-v" id="kTot">–</div></div>
+    <div class="card"><div class="kpi-t"><div class="kpi-l">Média do TAC PNCT <span class="info" data-tip="Média aritmética do campo tac_pnct dos acidentes filtrados, em que cada acidente vale 10^6 / (365 × VMDA PNCT × extensão PNCT) do seu trecho.">ⓘ</span></div><div class="kpi-s" id="kTacS"></div></div><div class="kpi-v" id="kTac">–</div></div>
+    <div class="card lar"><div class="kpi-t"><div class="kpi-l">Média do TSAC PNCT <span class="info" data-tip="Média aritmética do campo tsac_pnct dos acidentes filtrados: TAC PNCT ponderado pelo peso UPS (13 com morte; 6 atropelamento com feridos; 4 com feridos; 1 sem vítimas).">ⓘ</span></div><div class="kpi-s" id="kTsacS"></div></div><div class="kpi-v" id="kTsac">–</div></div>
+  </div>
+
+  <div class="row r3">
+    <div class="card">
+      <div class="sec">Distribuição territorial dos acidentes</div>
+      <div class="sub">Associação por <code>cd_mun</code>. Clique em um município para filtrar o painel; clique de novo para remover. Role para aproximar e arraste para mover.</div>
+      <div class="map" id="map"></div>
+      <div class="mleg" id="mleg"></div>
+      <div class="note" id="mnote"></div>
+    </div>
+    <div class="card">
+      <div class="cardhead"><div><div class="sec">Acidentes por mês, com feridos e mortos</div><div class="sub" id="subMes">Clique em um mês para filtrar.</div></div></div>
+      <div class="legend" id="legMes"></div>
+      <div class="chart" id="cMes" style="height:400px"></div>
+    </div>
+  </div>
+
+  <div class="card bloco-mes">
+    <div class="cardhead"><div><div class="sec">Rodovias mais perigosas</div><div class="sub" id="subBR"></div></div>
+      <div class="segs"><div class="seg" id="segCrit"><button data-v="acid" class="on">Acidentes</button><button data-v="fer">Feridos</button><button data-v="mor">Mortos</button></div>
+      <div class="seg" id="segTop"><button data-v="10" class="on">Top 10</button><button data-v="20">Top 20</button></div></div></div>
+    <div class="chart" id="cBR" style="height:340px"></div>
+    <div class="note">BRs não informadas na base da PRF (código 0) ficam fora do ranking.</div>
+  </div>
+
+  <div class="row">
+    <div class="card">
+      <div class="cardhead"><div><div class="sec">TAC e TSAC PNCT por mês</div><div class="sub">Média mensal dos indicadores dos acidentes filtrados. Clique em um mês para filtrar.</div></div></div>
+      <div class="legend" id="legInd"></div>
+      <div class="chart" id="cInd"></div>
+    </div>
+    <div class="card">
+      <div class="cardhead"><div><div class="sec">Acidentes por tipo de pista</div><div class="sub">Clique em uma barra para filtrar.</div></div>
+        <div class="seg" id="segPista"><button data-v="desc" class="on">Decrescente</button><button data-v="asc">Crescente</button></div></div>
+      <div class="chart" id="cPista"></div>
+    </div>
+  </div>
+
+  <div class="row c3">
+    <div class="card">
+      <div class="sec">Acidentes por fase do dia</div>
+      <div class="sub">Clique em uma fatia para filtrar.</div>
+      <div class="chart" id="cFase"></div>
+    </div>
+    <div class="card">
+      <div class="sec">Acidentes por dia da semana</div>
+      <div class="sub">Clique em uma barra para filtrar o dia.</div>
+      <div class="chart" id="cDia"></div>
+    </div>
+    <div class="card">
+      <div class="sec">Pessoas envolvidas por severidade</div>
+      <div class="sub">Contagens de <b>pessoas</b> da base de acidentes. Clicar filtra os acidentes com ao menos uma pessoa na categoria.</div>
+      <div class="chart" id="cSev"></div>
+    </div>
+  </div>
+
+  <div class="bloco"><h2>Pessoas e veículos envolvidos</h2><div class="sub">Base de envolvidos relacionada aos acidentes pelo campo <code>id</code>.</div></div>
+  <div class="nota-env" id="notaEnv"></div>
+  <div class="row">
+    <div class="card">
+      <div class="sec">Acidentes por tipo de veículo envolvido</div>
+      <div class="sub">Acidentes distintos com ao menos um veículo do tipo. Um acidente com veículos de tipos diferentes entra em cada tipo. Clique para filtrar.</div>
+      <div class="chart alto" id="cVeic"></div>
+    </div>
+    <div class="card">
+      <div class="sec">Pessoas envolvidas por tipo de envolvimento</div>
+      <div class="sub">Registros distintos de envolvidos (perfis únicos por acidente). Clique para filtrar.</div>
+      <div class="chart alto" id="cEnv"></div>
+    </div>
+  </div>
+  <div class="row r3">
+    <div class="card">
+      <div class="sec">Pessoas envolvidas por faixa etária</div>
+      <div class="sub">Registros distintos de envolvidos. Idades ausentes, acima de 110 anos ou inconsistentes ficam em “Não informada”. Clique para filtrar.</div>
+      <div class="chart alto" id="cFaixa"></div>
+    </div>
+    <div class="card">
+      <div class="sec">Pessoas envolvidas por sexo</div>
+      <div class="sub">Participação percentual dos registros distintos de envolvidos. Clique em uma fatia para filtrar.</div>
+      <div class="chart alto" id="cSexo"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="sec">Registros detalhados</div>
+    <div class="sub">Um acidente por linha, no mesmo contexto dos cartões e gráficos, do mais recente para o mais antigo. Clique em uma linha para filtrar o município; clique no cabeçalho para reordenar.</div>
+    <div class="tbar">
+      <div class="fl"><label for="tBusca">Pesquisar</label><input type="search" id="tBusca" placeholder="Município, UF, BR, pista, fase do dia, id…"></div>
+      <div class="fl"><label for="tTam">Linhas por página</label><select id="tTam"><option>25</option><option selected>50</option><option>100</option><option>250</option></select></div>
+      <div style="flex:1"></div>
+      <button class="btn" id="bCsv">Exportar CSV</button>
+      <button class="btn" id="bXlsx">Exportar Excel</button>
+    </div>
+    <div class="tblwrap"><table id="tbl"><thead></thead><tbody></tbody></table></div>
+    <div class="pager"><div id="tInfo"></div><div class="pg"><button class="btn sm" id="pPrev">‹ Anterior</button><span id="pPag"></span><button class="btn sm" id="pNext">Próxima ›</button></div></div>
+  </div>
+
+  <div class="foot">Fonte: Polícia Rodoviária Federal – Portal de Dados Abertos (base 2018 a out/2026) · Tráfego: PNCT (DNIT) · Malha rodoviária: SNV 2024.01 (DNIT) · Malha municipal: IBGE · Estudo: PILT.</div>
+  </div>
+</div>
+
+<script id="meta" type="application/json">__META__</script>
+<script id="blob" type="text/plain">__BLOB__</script>
+<script id="recblob" type="text/plain">__REC__</script>
+<script id="geoblob" type="text/plain">__GEO__</script>
+__SNV__
+<script>
+/*__JS__*/
+</script>
+</body>
+</html>

@@ -1,9 +1,26 @@
-# Painel de Análise de Acidentes em Rodovias
+# Painel de Análise de Acidentes em Rodovias – versão 5
 
-Painel interativo dos acidentes registrados pela Polícia Rodoviária Federal (PRF) nas rodovias federais, de 2023 a 2026 (novembro e dezembro de 2026 são valores previstos). Estudo desenvolvido pela Plataforma de Infraestrutura em Logística de Transportes – PILT.
+Painel interativo dos acidentes registrados pela Polícia Rodoviária Federal (PRF) nas rodovias federais, de 2018 a outubro de 2026, com os indicadores TAC PNCT e TSAC PNCT. Estudo desenvolvido pela Plataforma de Infraestrutura em Logística de Transportes – PILT, da Fundação Dom Cabral.
 
-- Fonte dos acidentes: Portal de Dados Abertos da PRF
-- Malha rodoviária: SNV 2024.01 (DNIT)
-- Malha municipal: IBGE (obtida pelo navegador na primeira abertura)
+**Acesse:** https://joseirley.github.io/estudo_acidentes/
 
-O painel é um único arquivo (`index.html`) com os dados embutidos; não há servidor nem dependência de instalação.
+## O que há no painel
+
+- Filtros interdependentes de ano, UF, município, BR e faixa de VMDA, com filtragem cruzada entre mapa e gráficos.
+- Cartões com o total de acidentes e as médias do TAC PNCT e do TSAC PNCT.
+- Mapa por município, acidentes por mês (com feridos e mortos), rodovias mais perigosas (top 10/20), indicadores por mês, tipo de pista, fase do dia, dia da semana, severidade, veículos, envolvimento, faixa etária e sexo.
+- Tela cheia e exportação em PNG de cada gráfico e do mapa.
+- Relatório com textos explicativos gerados a partir dos dados filtrados, com prévia e saída em PDF.
+- Tabela de acidentes com exportação em CSV e Excel.
+
+## Fontes
+
+- Acidentes: Portal de Dados Abertos da PRF, associados aos trechos do PNCT (VMDA e extensão).
+- Envolvidos (veículos e pessoas): base da PRF relacionada aos acidentes pelo campo `id`.
+- Malha municipal e rodoviária: IBGE e SNV 2024.01 (DNIT). Os limites estaduais são obtidos do IBGE pelo navegador na primeira abertura.
+
+## Arquivos
+
+- `index.html`: o painel, um único arquivo com os dados embutidos, sem servidor nem instalação.
+- `validacao.md`: regras de granularidade e testes de consistência dos números.
+- `codigo/`: scripts que geram o painel (`preparar_dados.py` → `montar_painel.py`) e o teste de validação (`validar.py`). As bases brutas não estão no repositório por excederem o limite de tamanho do GitHub.
