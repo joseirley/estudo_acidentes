@@ -9,11 +9,37 @@ const fAuto = v => Math.abs(v) >= 100 ? fInt(v) : fDec(v, Math.abs(v) >= 10 ? 1 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const MESES = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
 const MESES_N = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
-const COR = {roxo:'#65266D', lilas:'#8443B2', off:'#D9D9D2', lar:'#FF834F', txt2:'#5F5A63', grade:'#ECEAE6', cinza:'#B9B5BC'};
+const COR = {roxo:'#65266D', lilas:'#8443B2', off:'#D9D9D2', lar:'#FF834F', txt2:'#5F5A63', grade:'#ECEAE6', cinza:'#B9B5BC', txt:'#1A1A1A', card:'#FFFFFF', eixo:'#CFCBD2', escuro:'#3E1543', mortos:'#1A1A1A'};
 const COR_FASE = ['#B48AC4', '#8443B2', '#FF834F', '#65266D'];
 const COR_SEXO = ['#65266D', '#FF834F', '#C9C3CC'];
 const SEV = [['ile','Ilesos','#C9C3CC'], ['fl','Feridos leves','#B48AC4'], ['fg','Feridos graves','#8443B2'], ['mor','Mortos','#65266D'], ['ign','Ignorados','#E4DFE6']];
 const ESCALA = ['#DCC6E0', '#BE97C6', '#9A5FA8', '#65266D', '#3E1543'];
+/* ---------- temas de cor (claro, escuro e alto contraste); a escolha fica salva no navegador */
+const PALETAS = {
+  claro: {COR: {roxo:'#65266D', lilas:'#8443B2', off:'#D9D9D2', lar:'#FF834F', txt2:'#5F5A63', grade:'#ECEAE6', cinza:'#B9B5BC', txt:'#1A1A1A', card:'#FFFFFF', eixo:'#CFCBD2', escuro:'#3E1543', mortos:'#1A1A1A'},
+    fase: ['#B48AC4', '#8443B2', '#FF834F', '#65266D'], sexo: ['#65266D', '#FF834F', '#C9C3CC'], sev: ['#C9C3CC', '#B48AC4', '#8443B2', '#65266D', '#E4DFE6']},
+  escuro: {COR: {roxo:'#B98AD6', lilas:'#9C6CC9', off:'#3A3440', lar:'#FF9A6B', txt2:'#B7AFBE', grade:'#332D38', cinza:'#6E6674', txt:'#ECE8EF', card:'#211D25', eixo:'#5A5260', escuro:'#E3C7F0', mortos:'#F4F1F6'},
+    fase: ['#E0C8EC', '#9C6CC9', '#FF9A6B', '#7B3F92'], sexo: ['#B98AD6', '#FF9A6B', '#7A7280'], sev: ['#7A7280', '#8C66A8', '#B98AD6', '#E9D5F3', '#4A4350']},
+  contraste: {COR: {roxo:'#FFE600', lilas:'#00E5FF', off:'#333333', lar:'#00E5FF', txt2:'#FFFFFF', grade:'#4D4D4D', cinza:'#8A8A8A', txt:'#FFFFFF', card:'#000000', eixo:'#FFFFFF', escuro:'#FF5C5C', mortos:'#FF5C5C'},
+    fase: ['#FFE600', '#00E5FF', '#FF7AD9', '#7CFF6B'], sexo: ['#FFE600', '#00E5FF', '#A0A0A0'], sev: ['#BDBDBD', '#00E5FF', '#FF7AD9', '#FF5C5C', '#6B6B6B']},
+};
+const NOMES_TEMA = {claro: 'Claro', escuro: 'Escuro', contraste: 'Alto contraste'};
+let TEMA = 'claro';
+try { const t = localStorage.getItem('painel_v5_tema'); if (PALETAS[t]) TEMA = t; } catch {}
+function usarPaleta(nome) {
+  const p = PALETAS[nome]; Object.assign(COR, p.COR);
+  COR_FASE.splice(0, COR_FASE.length, ...p.fase); COR_SEXO.splice(0, COR_SEXO.length, ...p.sexo); p.sev.forEach((c, i) => SEV[i][2] = c);
+}
+function aplicarTema(nome, redesenhar = true) {
+  TEMA = nome; usarPaleta(nome);
+  if (nome === 'claro') document.documentElement.removeAttribute('data-tema'); else document.documentElement.setAttribute('data-tema', nome);
+  try { localStorage.setItem('painel_v5_tema', nome); } catch {}
+  document.querySelectorAll('#segTema button').forEach(b => b.classList.toggle('on', b.dataset.v === nome));
+  if (redesenhar && typeof painelIniciado !== 'undefined' && painelIniciado) atualizar('resize');
+}
+/* desenha temporariamente no tema claro (relatório e imagens exportadas são documentos de fundo branco) */
+function noTemaClaro(f) { if (TEMA === 'claro') return f(); usarPaleta('claro'); try { return f(); } finally { usarPaleta(TEMA); } }
+aplicarTema(TEMA, false);
 const SVGNS = 'http://www.w3.org/2000/svg';
 const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/[^A-Z0-9]/g, '');
 function tipShow(html, e) { const t = $('#tip'); t.innerHTML = html; t.style.display = 'block'; tipMove(e); }
@@ -229,7 +255,7 @@ function barras(node, {cats, series, selCats, selSeries, fmtY, fmtTip, onCat, ro
   const step = (fr <= 1 ? 1 : fr <= 2 ? 2 : fr <= 2.5 ? 2.5 : fr <= 5 ? 5 : 10) * p10;
   const ticks = Math.max(1, Math.ceil((mx > 0 ? mx * 1.04 : 1) / step)), top = step * ticks;
   for (let k = 0; k <= ticks; k++) { const v = top * k / ticks, y = T + ph - ph * v / top;
-    el('line', {x1: L, x2: w - R, y1: y, y2: y, stroke: k ? COR.grade : '#CFCBD2'}, s);
+    el('line', {x1: L, x2: w - R, y1: y, y2: y, stroke: k ? COR.grade : COR.eixo}, s);
     const t = el('text', {x: L - 8, y: y + 4, 'text-anchor': 'end', 'font-size': 11, fill: COR.txt2}, s); t.textContent = fmtY(v); }
   const band = pw / cats.length, gw = band * (cats.length > 40 ? 0.86 : 0.74), bw = gw / series.length;
   if (!mx) { const t = el('text', {x: L + pw / 2, y: T + ph / 2, 'text-anchor': 'middle', fill: COR.txt2}, s); t.textContent = 'Sem dados no contexto selecionado'; }
@@ -244,14 +270,14 @@ function barras(node, {cats, series, selCats, selSeries, fmtY, fmtTip, onCat, ro
         fill: cores ? cores[ci] : se.color, 'fill-opacity': catOn && serOn ? 1 : .25, class: onCat ? 'clickable' : ''}, s);
       r.addEventListener('mousemove', e => tipShow(fmtTip(ci, si, v), e)); r.addEventListener('mouseleave', tipHide);
       if (onCat) r.addEventListener('click', () => { tipHide(); onCat(ci, si); });
-      if (rotulos && v > 0) { const t = el('text', {x: x + bw / 2, y: rotDentro ? T + ph - 8 : y - (duasLinhas ? 19 : 6), 'text-anchor': 'middle', 'font-size': 11.5, fill: rotDentro ? '#fff' : '#1A1A1A', 'pointer-events': 'none', 'fill-opacity': catOn ? 1 : .45}, s);
+      if (rotulos && v > 0) { const t = el('text', {x: x + bw / 2, y: rotDentro ? T + ph - 8 : y - (duasLinhas ? 19 : 6), 'text-anchor': 'middle', 'font-size': 11.5, fill: rotDentro ? '#fff' : COR.txt, 'pointer-events': 'none', 'fill-opacity': catOn ? 1 : .45}, s);
         t.textContent = rotulos(v);
         if (duasLinhas) { const t2 = el('text', {x: x + bw / 2, y: y - 6, 'text-anchor': 'middle', 'font-size': 10.5, fill: COR.txt2, 'pointer-events': 'none', 'fill-opacity': catOn ? 1 : .45}, s); t2.textContent = fPct(v / total * 100); } }
     });
     const hit = el('rect', {x: L + band * ci, y: T + ph, width: band, height: B, fill: 'transparent', class: onCat ? 'clickable' : ''}, s);
     if (onCat) hit.addEventListener('click', () => onCat(ci, -1));
     const rot = rotCat ? rotCat(ci) : c;
-    if (rot) { const t = el('text', {x: L + band * ci + band / 2, y: h - 9, 'text-anchor': 'middle', 'font-size': 11.5, fill: catOn ? '#1A1A1A' : COR.cinza, 'font-weight': selCats && selCats.has(ci) ? 700 : 400, 'pointer-events': 'none'}, s); t.textContent = rot; }
+    if (rot) { const t = el('text', {x: L + band * ci + band / 2, y: h - 9, 'text-anchor': 'middle', 'font-size': 11.5, fill: catOn ? COR.txt : COR.cinza, 'font-weight': selCats && selCats.has(ci) ? 700 : 400, 'pointer-events': 'none'}, s); t.textContent = rot; }
   });
   if (linhas) {   // séries em linha, cada grupo (eixo) com escala própria à direita
     const eixos = [...new Set(linhas.map(l => l.eixo || 0))].sort();
@@ -269,10 +295,10 @@ function barras(node, {cats, series, selCats, selSeries, fmtY, fmtTip, onCat, ro
         const pts = li.values.map((v, ci) => v == null ? null : [L + band * ci + band / 2, T + ph - ph * v / top2]);
         el('polyline', {points: pts.filter(Boolean).map(p => p.join(',')).join(' '), fill: 'none', stroke: li.color, 'stroke-width': 2.5, 'stroke-linejoin': 'round', 'pointer-events': 'none'}, s);
         pts.forEach((p, ci) => { if (!p) return;
-          const c = el('circle', {cx: p[0], cy: p[1], r: 4, fill: li.color, stroke: '#fff', 'stroke-width': 1.5, class: onCat ? 'clickable' : ''}, s);
+          const c = el('circle', {cx: p[0], cy: p[1], r: 4, fill: li.color, stroke: COR.card, 'stroke-width': 1.5, class: onCat ? 'clickable' : ''}, s);
           c.addEventListener('mousemove', e => tipShow(fmtTip(ci, -1, null), e)); c.addEventListener('mouseleave', tipHide);
           if (onCat) c.addEventListener('click', () => { tipHide(); onCat(ci, -1); });
-          if (li.rotulo) { const t = el('text', {x: p[0], y: p[1] - 9, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 700, fill: li.color, stroke: '#fff', 'stroke-width': 3, 'paint-order': 'stroke', 'pointer-events': 'none'}, s); t.textContent = fInt(li.values[ci]); } });
+          if (li.rotulo) { const t = el('text', {x: p[0], y: p[1] - 9, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 700, fill: li.color, stroke: COR.card, 'stroke-width': 3, 'paint-order': 'stroke', 'pointer-events': 'none'}, s); t.textContent = fInt(li.values[ci]); } });
       }
     });
     const t2 = el('text', {x: L - 8, y: T - 6, 'text-anchor': 'end', 'font-size': 10, 'font-weight': 600, fill: COR.roxo}, s); t2.textContent = 'Acidentes';
@@ -284,15 +310,15 @@ function barrasH(node, {cats, values, sel, fmtV, fmtTip, onCat, cor}) {
   const L = 70, R = 118, T = 4, n = cats.length, band = (h - T - 4) / Math.max(1, n), bh = Math.min(26, band * 0.72), pw = w - L - R;
   const mx = Math.max(0, ...values);
   if (!n || !mx) { const t = el('text', {x: w / 2, y: h / 2, 'text-anchor': 'middle', fill: COR.txt2}, s); t.textContent = 'Sem dados no contexto selecionado'; return; }
-  el('line', {x1: L, x2: L, y1: T, y2: h - 4, stroke: '#CFCBD2'}, s);
+  el('line', {x1: L, x2: L, y1: T, y2: h - 4, stroke: COR.eixo}, s);
   cats.forEach((c, i) => {
     const v = values[i], y = T + band * i + (band - bh) / 2, bw = pw * v / mx, on = !sel.size || sel.has(i);
     const r = el('rect', {x: L, y, width: Math.max(1, bw), height: bh, rx: 2, fill: cor, 'fill-opacity': on ? 1 : .25, class: 'clickable'}, s);
     r.addEventListener('mousemove', e => tipShow(fmtTip(i), e)); r.addEventListener('mouseleave', tipHide);
     r.addEventListener('click', () => { tipHide(); onCat(i); });
-    const t = el('text', {x: L - 8, y: y + bh / 2 + 4, 'text-anchor': 'end', 'font-size': 11.5, fill: on ? '#1A1A1A' : COR.cinza, 'font-weight': sel.has(i) ? 700 : 500, class: 'clickable'}, s); t.textContent = c;
+    const t = el('text', {x: L - 8, y: y + bh / 2 + 4, 'text-anchor': 'end', 'font-size': 11.5, fill: on ? COR.txt : COR.cinza, 'font-weight': sel.has(i) ? 700 : 500, class: 'clickable'}, s); t.textContent = c;
     t.addEventListener('click', () => onCat(i));
-    const tv = el('text', {x: L + bw + 6, y: y + bh / 2 + 4, 'font-size': 11, fill: on ? '#1A1A1A' : COR.cinza, 'pointer-events': 'none'}, s); tv.textContent = fmtV(v);
+    const tv = el('text', {x: L + bw + 6, y: y + bh / 2 + 4, 'font-size': 11, fill: on ? COR.txt : COR.cinza, 'pointer-events': 'none'}, s); tv.textContent = fmtV(v);
   });
 }
 
@@ -312,12 +338,12 @@ function rosca(node, {cats, values, cores, sel, onClick, unidade = 'acidentes', 
     const p = (rr, t) => [cx + ox + rr * Math.cos(t), cy + oy + rr * Math.sin(t)];
     const big = ang > Math.PI ? 1 : 0, [x1, y1] = p(R, a), [x2, y2] = p(R, a1 - 1e-6), [x3, y3] = p(r0, a1 - 1e-6), [x4, y4] = p(r0, a);
     const d = pizza ? `M${cx + ox},${cy + oy} L${x1},${y1} A${R},${R} 0 ${big} 1 ${x2},${y2} Z` : `M${x1},${y1} A${R},${R} 0 ${big} 1 ${x2},${y2} L${x3},${y3} A${r0},${r0} 0 ${big} 0 ${x4},${y4} Z`;
-    const path = el('path', {d, fill: on ? cores[i] : COR.off, stroke: '#fff', 'stroke-width': 2, class: 'clickable'}, s);
+    const path = el('path', {d, fill: on ? cores[i] : COR.off, stroke: COR.card, 'stroke-width': 2, class: 'clickable'}, s);
     const pct = v / total * 100;
     path.addEventListener('mousemove', e => tipShow(`<b>${esc(cats[i])}</b><br>${fInt(v)} ${unidade}<br>${fPct(pct)} do total selecionado`, e));
     path.addEventListener('mouseleave', tipHide); path.addEventListener('click', () => { tipHide(); onClick(i); });
     if (pct >= 2) { const [lx, ly] = p(R + 16, mid), anchor = Math.cos(mid) >= 0 ? 'start' : 'end';
-      const t = el('text', {x: lx, y: ly, 'text-anchor': anchor, 'font-size': 11.5, fill: on ? '#1A1A1A' : COR.cinza, 'pointer-events': 'none'}, s);
+      const t = el('text', {x: lx, y: ly, 'text-anchor': anchor, 'font-size': 11.5, fill: on ? COR.txt : COR.cinza, 'pointer-events': 'none'}, s);
       const t1 = el('tspan', {x: lx, dy: -2}, t); t1.textContent = cats[i];
       const t2 = el('tspan', {x: lx, dy: 14, fill: COR.txt2}, t); t2.textContent = fPct(pct) + ' · ' + fInt(v); }
     a = a1;
@@ -531,7 +557,7 @@ function filtrarSNV() {
 }
 
 function tipMunHtml(i) { const r = G.info && G.info.get(i); if (!r) return '';
-  return `<b>${esc(MUN_NOME[i])}</b> – ${MUN_UF[i]} <span style="color:#5F5A63">(cd_mun ${MUN_COD[i]})</span><br>Acidentes: <b>${fInt(r.tot)}</b> (${fPct(G.totCtx ? r.tot / G.totCtx * 100 : 0)} do contexto)<br>Média TAC PNCT: ${fDec(r.tac / r.tot, 4)}<br>Média TSAC PNCT: ${fDec(r.tsac / r.tot, 4)}<br>Pessoas: ${fInt(r.pes)} · Mortos: ${fInt(r.mor)}`; }
+  return `<b>${esc(MUN_NOME[i])}</b> – ${MUN_UF[i]} <span style="color:var(--txt2)">(cd_mun ${MUN_COD[i]})</span><br>Acidentes: <b>${fInt(r.tot)}</b> (${fPct(G.totCtx ? r.tot / G.totCtx * 100 : 0)} do contexto)<br>Média TAC PNCT: ${fDec(r.tac / r.tot, 4)}<br>Média TSAC PNCT: ${fDec(r.tsac / r.tot, 4)}<br>Pessoas: ${fInt(r.pes)} · Mortos: ${fInt(r.mor)}`; }
 function tipMun(i, e) { const h = tipMunHtml(i); if (h) tipShow(h, e); }
 function estiloLeaflet(i) {
   const ly = G.lyr[i], r = G.info && G.info.get(i);
@@ -662,7 +688,7 @@ function renderTabela(ix) {
   $('#tbl thead').innerHTML = '<tr>' + COLS.map(c => `<th data-c="${c[0]}" class="${c[3] === 'n' ? 'num' : ''}">${c[1]}${TB.ord === c[0] ? (TB.dir > 0 ? ' ▲' : ' ▼') : (!TB.ord && c[0] === 'data' ? ' ▼' : '')}</th>`).join('') + '</tr>';
   const ini = (TB.pag - 1) * TB.tam, page = Array.from(TB.linhas.slice(ini, ini + TB.tam));
   $('#tbl tbody').innerHTML = page.map(i => `<tr data-i="${i}" class="${S.muns.has(D.mun[i]) ? 'sel' : ''}">` + COLS.map(c => `<td class="${c[3] === 'n' ? 'num' : ''}">${fmtCel(c, c[2](i))}</td>`).join('') + '</tr>').join('')
-    || `<tr><td colspan="${COLS.length}" style="text-align:center;color:#5F5A63;padding:18px">Nenhum acidente no contexto selecionado</td></tr>`;
+    || `<tr><td colspan="${COLS.length}" style="text-align:center;color:var(--txt2);padding:18px">Nenhum acidente no contexto selecionado</td></tr>`;
   $('#tInfo').innerHTML = `<b>${fInt(n)}</b> acidentes encontrados` + (TB.q ? ' · pesquisa textual aplicada só à tabela' : '');
   $('#pPag').textContent = `Página ${fInt(TB.pag)} de ${fInt(pags)}`;
   $('#pPrev').disabled = TB.pag <= 1; $('#pNext').disabled = TB.pag >= pags;
@@ -788,9 +814,9 @@ function atualizar(origem) {
   for (const k of ['fer', 'mor']) mm[k] = mm[k].map((v, c) => c > ultMes ? null : v);
   for (let c = ultMes + 1; c < 12; c++) cnt[c] = null;
   Object.assign(AGG, {ferMes: mm.fer, morMes: mm.mor});
-  legenda($('#legMes'), [{name: 'Acidentes (barras, eixo esquerdo)', color: COR.roxo}, {name: 'Feridos leves + graves (eixo direito)', color: COR.lar}, {name: 'Mortos (eixo direito)', color: '#1A1A1A'}], null, null);
+  legenda($('#legMes'), [{name: 'Acidentes (barras, eixo esquerdo)', color: COR.roxo}, {name: 'Feridos leves + graves (eixo direito)', color: COR.lar}, {name: 'Mortos (eixo direito)', color: COR.mortos}], null, null);
   barras($('#cMes'), {cats, series: [{name: 'Acidentes', color: COR.roxo, values: cnt}], selCats: selT, fmtY: v => fInt(v), rotCat,
-    rotulos: v => fInt(v), linhas: [{name: 'Feridos', color: COR.lar, values: mm.fer, eixoNome: 'Pessoas'}, {name: 'Mortos', color: '#1A1A1A', values: mm.mor, rotulo: true}],
+    rotulos: v => fInt(v), linhas: [{name: 'Feridos', color: COR.lar, values: mm.fer, eixoNome: 'Pessoas'}, {name: 'Mortos', color: COR.mortos, values: mm.mor, rotulo: true}],
     fmtTip: (c) => `<b>${tipT(c)}</b><br>${fInt(cnt[c])} acidentes (${fPct(totT ? cnt[c] / totT * 100 : 0)} do ano)<br>Feridos leves: ${fInt(mm.fl[c])} · graves: ${fInt(mm.fg[c])}<br>Total de feridos: <b>${fInt(mm.fer[c])}</b><br>Mortos: <b>${fInt(mm.mor[c])}</b>`, onCat: clickT});
 
   // rodovias mais perigosas (ignora a própria seleção de BR)
@@ -799,7 +825,7 @@ function atualizar(origem) {
   rk.sort((a, b) => b[crit[0]] - a[crit[0]] || b.acid - a.acid || a.br - b.br);
   const top = rk.slice(0, topBR); AGG.brRank = rk;
   $('#subBR').textContent = `Top ${topBR} BRs por nº de ${crit[1]} no contexto filtrado. Clique em uma barra para filtrar a rodovia.`;
-  barras($('#cBR'), {cats: top.map(r => brTxt(r.br)), series: [{name: crit[1], color: critBR === 'mor' ? '#3E1543' : critBR === 'fer' ? COR.lar : COR.roxo, values: top.map(r => r[crit[0]])}],
+  barras($('#cBR'), {cats: top.map(r => brTxt(r.br)), series: [{name: crit[1], color: critBR === 'mor' ? COR.escuro : critBR === 'fer' ? COR.lar : COR.roxo, values: top.map(r => r[crit[0]])}],
     selCats: new Set(top.map((r, i) => S.brs.has(r.br) ? i : -1).filter(i => i >= 0)), fmtY: v => fInt(v), rotulos: v => fInt(v), total: totCrit,
     fmtTip: i => { const r = top[i]; return `<b>${brTxt(r.br)}</b> · ${i + 1}º lugar<br>Acidentes: ${fInt(r.acid)}<br>Feridos (leves + graves): ${fInt(r.fer)}<br>Mortos: ${fInt(r.mor)}<br>Média TSAC PNCT: ${fDec(r.tsac / r.acid, 4)}<br>${fPct(totCrit ? r[crit[0]] / totCrit * 100 : 0)} do total de ${crit[1]} nas BRs`; },
     onCat: i => { toggle(S.brs, top[i].br); atualizar(); }});
@@ -1063,20 +1089,21 @@ function abrirRelatorio() {
     $('#relPdf').onclick = () => { const t = document.title; document.title = 'Relatorio_acidentes_' + [...S.anos][0] + '_' + new Date().toISOString().slice(0, 10); window.print(); setTimeout(() => document.title = t, 1000); };
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('rel-on')) fecharRelatorio(); });
   }
-  $('#relPg').innerHTML = montarRelatorio();
+  $('#relPg').innerHTML = noTemaClaro(montarRelatorio); if (TEMA !== 'claro') atualizar('resize');
   document.body.classList.add('rel-on'); r.scrollTop = 0;
 }
 function fecharRelatorio() { document.body.classList.remove('rel-on'); $('#relPg').innerHTML = ''; }
 /* ---------- salvar mapa e gráficos como imagem PNG (com título, filtros e legenda) */
 const ESC_IMG = 3;   // fator de resolução das imagens exportadas (3 × o tamanho na tela)
 function carregarImg(src) { return new Promise((ok, erro) => { const im = new Image(); im.onload = () => ok(im); im.onerror = erro; im.src = src; }); }
-async function svgParaImg(svg) {
+async function svgParaImg(svg) { const t = svgTexto(svg); return {im: await carregarImg(t.src), w: t.w, h: t.h}; }
+function svgTexto(svg) {
   const c = svg.cloneNode(true), r = svg.getBoundingClientRect();
   c.setAttribute('xmlns', SVGNS); c.setAttribute('width', r.width * ESC_IMG); c.setAttribute('height', r.height * ESC_IMG);
   if (!c.getAttribute('viewBox')) c.setAttribute('viewBox', `0 0 ${r.width} ${r.height}`);
   c.setAttribute('font-family', getComputedStyle(document.body).fontFamily); c.setAttribute('font-size', '12');
   const txt = new XMLSerializer().serializeToString(c);
-  return {im: await carregarImg('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(txt)), w: r.width, h: r.height};
+  return {src: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(txt), w: r.width, h: r.height};
 }
 /* recompõe o mapa em alta resolução: um mapa Leaflet fora da tela, K vezes maior, com mosaicos de zoom mais alto
    e as mesmas camadas (municípios, limites estaduais, SNV) com espessuras multiplicadas por K */
@@ -1128,29 +1155,34 @@ async function salvarImagem(card, botao) {
   const ant = botao.textContent; botao.textContent = '…'; botao.disabled = true; tipHide();
   try {
     const fonte = getComputedStyle(document.body).fontFamily, ehMapa = !!card.querySelector(':scope > .map');
-    let fig, aviso = '';
-    if (ehMapa) { if (G.map) { try { fig = await mapaParaCanvas(); } catch (e) { fig = await mapaSVGImg(); aviso = 'Mapa sem o fundo cartográfico (o serviço de mapas não permitiu a exportação das imagens de fundo).'; } } else fig = await mapaSVGImg(); }
-    else { const svg = card.querySelector(':scope > .chart svg'); if (!svg) throw new Error('gráfico sem conteúdo'); fig = await svgParaImg(svg); }
+    let fig, aviso = '', leg;
+    const PC = PALETAS.claro.COR;
+    const lerLeg = () => [...card.querySelectorAll(':scope > .legend span, :scope > .mleg span')].map(s => { const i = s.querySelector('i'); return {cor: i ? getComputedStyle(i).backgroundColor : null, txt: s.textContent.trim(), alt: i ? i.offsetHeight : 0}; }).filter(l => l.txt);
+    if (ehMapa) { if (G.map) { try { fig = await mapaParaCanvas(); } catch (e) { fig = await mapaSVGImg(); aviso = 'Mapa sem o fundo cartográfico (o serviço de mapas não permitiu a exportação das imagens de fundo).'; } } else fig = await mapaSVGImg(); leg = lerLeg(); }
+    else {   // a imagem sai sempre no tema claro, adequado a documentos
+      let d;
+      try { d = noTemaClaro(() => { if (TEMA !== 'claro') atualizar('resize'); const svg = card.querySelector(':scope > .chart svg'); if (!svg) throw new Error('gráfico sem conteúdo'); return {t: svgTexto(svg), leg: lerLeg()}; }); }
+      finally { if (TEMA !== 'claro') atualizar('resize'); }
+      fig = {im: await carregarImg(d.t.src), w: d.t.w, h: d.t.h}; leg = d.leg; }
     const titulo = (card.querySelector('.sec') || {}).textContent || 'Painel', sub = ((card.querySelector('.sub') || {}).textContent || '').replace(/\s*Clique[^.]*\.|\s*Role[^.]*\./g, '').trim();
     const filtros = 'Filtros: ' + listaFiltros().map(([n, v]) => n + ': ' + v).join(' · ');
-    const leg = [...card.querySelectorAll(':scope > .legend span, :scope > .mleg span')].map(s => { const i = s.querySelector('i'); return {cor: i ? getComputedStyle(i).backgroundColor : null, txt: s.textContent.trim(), alt: i ? i.offsetHeight : 0}; }).filter(l => l.txt);
     const pad = 18, W = Math.max(fig.w, 520) + 2 * pad, cv = document.createElement('canvas'), g = cv.getContext('2d');
     const linhas = []; g.font = `13px ${fonte}`;
     const add = (txt, tam, peso, cor) => { g.font = `${peso} ${tam}px ${fonte}`; for (const l of quebrar(g, txt, W - 2 * pad)) linhas.push({l, tam, peso, cor}); };
-    add(titulo, 17, 700, COR.roxo); if (sub) add(sub, 12, 400, COR.txt2); add(filtros, 11.5, 400, '#1A1A1A');
+    add(titulo, 17, 700, PC.roxo); if (sub) add(sub, 12, 400, PC.txt2); add(filtros, 11.5, 400, '#1A1A1A');
     const hTopo = pad + linhas.reduce((a, l) => a + l.tam * 1.35, 0) + 8;
     // legenda em linhas
     g.font = `11.5px ${fonte}`; const legL = []; let x = pad, yl = 0;
     for (const it of leg) { const w = (it.cor ? 16 : 0) + g.measureText(it.txt).width + 14; if (x + w > W - pad && x > pad) { x = pad; yl += 18; } legL.push({...it, x, y: yl}); x += w; }
     const hLeg = leg.length ? yl + 24 : 0, hRod = aviso ? 34 : 22;
     cv.width = W * ESC_IMG; cv.height = (hTopo + hLeg + fig.h + hRod) * ESC_IMG; g.scale(ESC_IMG, ESC_IMG);
-    g.fillStyle = '#fff'; g.fillRect(0, 0, W, cv.height); g.fillStyle = COR.roxo; g.fillRect(0, 0, W, 4);
+    g.fillStyle = '#fff'; g.fillRect(0, 0, W, cv.height); g.fillStyle = PC.roxo; g.fillRect(0, 0, W, 4);
     let y = pad; g.textBaseline = 'top'; g.textAlign = 'left';
     for (const l of linhas) { g.font = `${l.peso} ${l.tam}px ${fonte}`; g.fillStyle = l.cor; g.fillText(l.l, pad, y); y += l.tam * 1.35; }
     y = hTopo; g.font = `11.5px ${fonte}`; g.textBaseline = 'middle';
-    for (const it of legL) { let xx = it.x; if (it.cor) { g.fillStyle = it.cor; const a = it.alt && it.alt < 6 ? 3 : 11; g.fillRect(xx, y + it.y + 7 - a / 2, 11, a); xx += 16; } g.fillStyle = COR.txt2; g.fillText(it.txt, xx, y + it.y + 7); }
+    for (const it of legL) { let xx = it.x; if (it.cor) { g.fillStyle = it.cor; const a = it.alt && it.alt < 6 ? 3 : 11; g.fillRect(xx, y + it.y + 7 - a / 2, 11, a); xx += 16; } g.fillStyle = PC.txt2; g.fillText(it.txt, xx, y + it.y + 7); }
     const x0 = (W - fig.w) / 2, y0 = hTopo + hLeg; g.drawImage(fig.im, x0, y0, fig.w, fig.h);
-    g.font = `10px ${fonte}`; g.fillStyle = COR.txt2; g.textBaseline = 'bottom';
+    g.font = `10px ${fonte}`; g.fillStyle = PC.txt2; g.textBaseline = 'bottom';
     const agora = new Date();
     g.fillText('Painel de Análise de Acidentes em Rodovias – v5 · gerado em ' + agora.toLocaleDateString('pt-BR') + ' ' + agora.toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'}), pad, y0 + fig.h + 18);
     if (aviso) g.fillText(aviso, pad, y0 + fig.h + 31);
@@ -1205,6 +1237,7 @@ async function iniciar() {
   $('#bRel').onclick = abrirRelatorio; $('#bCsv').onclick = exportarCSV; $('#bXlsx').onclick = exportarXLSX;
   document.querySelectorAll('.info').forEach(n => { n.onmousemove = e => tipShow(esc(n.dataset.tip), e); n.onmouseleave = tipHide; });
   let rt; new ResizeObserver(() => { if (!painelIniciado || !$('#pgPainel').classList.contains('on')) return; clearTimeout(rt); rt = setTimeout(() => atualizar('resize'), 150); }).observe(document.querySelector('.wrap'));
+  $('#segTema').querySelectorAll('button').forEach(b => b.onclick = () => aplicarTema(b.dataset.v)); aplicarTema(TEMA, false);
   telaCheiaIniciar();
   vmdaIniciar();
   irPara('pgIntro');

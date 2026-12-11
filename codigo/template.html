@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!--__FAVICON__-->
+<script>try{var t=localStorage.getItem('painel_v5_tema');if(t==='escuro'||t==='contraste')document.documentElement.setAttribute('data-tema',t)}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Painel de Análise de Acidentes em Rodovias – v5</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -55,6 +56,37 @@ body.rel-on #rel{display:block;position:fixed;inset:0;z-index:21000;background:r
   #rel *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 .mlimpa a{color:#B3261E!important;font-weight:700}
+/* ---------- temas: escuro e alto contraste (o claro é o padrão do v4) */
+.nav{align-items:center}.nav .tema{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:.78rem;color:var(--txt2)}
+html[data-tema=escuro]{--roxo:#C39BDD;--lilas:#A77BD0;--off:#3A3440;--laranja:#FF9A6B;--preto:#ECE8EF;--txt2:#B7AFBE;--fundo:#151217;--grade:#342E39;--cinza:#6E6674;--chip:#2C2432;--card:#211D25;--borda:#4A4350;--campo:#2A252F;--suave:#2A242F;--sobre:#151217;color-scheme:dark}
+html[data-tema=contraste]{--roxo:#FFE600;--lilas:#00E5FF;--off:#333333;--laranja:#00E5FF;--preto:#FFFFFF;--txt2:#FFFFFF;--fundo:#000000;--grade:#FFFFFF;--cinza:#9A9A9A;--chip:#000000;--card:#000000;--borda:#FFFFFF;--campo:#000000;--suave:#111111;--sobre:#000000;color-scheme:dark}
+html[data-tema] .hdr,html[data-tema] .card,html[data-tema] .lyr-panel,html[data-tema] .mapmsg .up,html[data-tema] #tip,html[data-tema] .ms-pop{background:var(--card);border-color:var(--borda);color:var(--preto)}
+html[data-tema] .fl select,html[data-tema] .ms-btn,html[data-tema] .ms-pop input,html[data-tema] .seg button,html[data-tema] .tbar input,html[data-tema] .tbar select,html[data-tema] .vm .vin input,html[data-tema] .seg{background:var(--campo);color:var(--preto);border-color:var(--borda)}
+html[data-tema] .btn,html[data-tema] .bfs,html[data-tema] .bimg,html[data-tema] .mapctl button{background:var(--campo);color:var(--roxo);border-color:var(--roxo)}
+html[data-tema] .btn:hover,html[data-tema] .btn.cta,html[data-tema] .seg button.on,html[data-tema] .bfs:hover,html[data-tema] .bimg:hover,html[data-tema] .hdr .pilt,html[data-tema] #maisAbaixo,html[data-tema] .hdr .tag{background:var(--roxo);color:var(--sobre);border-color:var(--roxo)}
+html[data-tema] .btn.cta:hover{background:var(--lilas);border-color:var(--lilas)}
+html[data-tema] .hdr .pilt span,html[data-tema] .hdr .pilt span em{color:var(--sobre)}
+html[data-tema] .hdr .logo{background:#fff;border-radius:6px;padding:3px 6px}
+html[data-tema] .hdr .ht,html[data-tema] .chip,html[data-tema] .periodo .base{border-color:var(--borda)}
+html[data-tema] th{background:var(--suave);border-bottom-color:var(--borda)}
+html[data-tema] td{border-bottom-color:var(--grade)}
+html[data-tema] tbody tr:hover{background:var(--suave)}html[data-tema] tbody tr.sel{background:var(--chip);outline:1px solid var(--roxo)}
+html[data-tema] .nums div,html[data-tema] .nota-env,html[data-tema] .ind pre,html[data-tema] .aviso{background:var(--suave);border-color:var(--borda);color:var(--preto)}
+html[data-tema] .aviso{border-left-color:var(--laranja)}
+html[data-tema] .dual::before{background:var(--borda)}
+html[data-tema] .dual input::-webkit-slider-thumb{border-color:var(--card)}
+html[data-tema] .loading{background:var(--fundo)}
+html[data-tema] .map{background:var(--suave)}
+html[data-tema] .leaflet-bar a{background:var(--campo);color:var(--preto);border-color:var(--borda)}
+html[data-tema] .leaflet-control-attribution{background:rgba(0,0,0,.65)!important;color:#ddd}html[data-tema] .leaflet-control-attribution a{color:#fff}
+html[data-tema] .lyr-panel .lp-t{background:var(--chip);color:var(--roxo)}
+html[data-tema] .prev{background:#5A3020;color:#FFD9C7}
+html[data-tema] .mlimpa a{color:#FF6B6B!important}
+html[data-tema] ::-webkit-scrollbar{background:var(--fundo)}html[data-tema] ::-webkit-scrollbar-thumb{background:var(--borda);border-radius:6px}
+html[data-tema=contraste] .card,html[data-tema=contraste] .hdr{border-width:2px}
+html[data-tema=contraste] .page a{text-decoration:underline}
+html[data-tema=contraste] .hdr::before{background:var(--roxo)}
+html[data-tema=contraste] *:focus-visible{outline:3px solid #00E5FF;outline-offset:2px}
 .card.tem-fs{position:relative}
 .card.cheia{display:flex;flex-direction:column}
 .card.cheia > *{flex:0 0 auto}
@@ -84,7 +116,8 @@ body.fs-on::after{content:"";position:fixed;inset:0;background:rgba(26,26,26,.45
     </div>
     <div class="pilt"><b>PILT</b><span><em>Estudo desenvolvido pela</em>Plataforma de Infraestrutura em Logística de Transportes</span></div>
   </div>
-  <div class="nav"><button data-goto="pgIntro" class="on">Introdução</button><button data-goto="pgPainel">Painel</button></div>
+  <div class="nav"><button data-goto="pgIntro" class="on">Introdução</button><button data-goto="pgPainel">Painel</button>
+    <div class="tema"><span>Tema:</span><div class="seg" id="segTema" role="group" aria-label="Tema de cores"><button data-v="claro" class="on" title="Tema claro (padrão)">Claro</button><button data-v="escuro" title="Tema escuro, mais confortável em ambientes com pouca luz">Escuro</button><button data-v="contraste" title="Alto contraste: fundo preto e cores intensas">Alto contraste</button></div></div></div>
   <div id="pgIntro" class="page">
     <div class="intro-grid">
       <div class="card intro-main">

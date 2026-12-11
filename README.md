@@ -10,6 +10,7 @@ Painel interativo dos acidentes registrados pela Polícia Rodoviária Federal (P
 - Cartões com o total de acidentes e as médias do TAC PNCT e do TSAC PNCT.
 - Mapa por município, acidentes por mês (com feridos e mortos), rodovias mais perigosas (top 10/20), indicadores por mês, tipo de pista, fase do dia, dia da semana, severidade, veículos, envolvimento, faixa etária e sexo.
 - Tela cheia e exportação em PNG de cada gráfico e do mapa.
+- Temas claro, escuro e alto contraste (a escolha fica salva no navegador).
 - Relatório com textos explicativos gerados a partir dos dados filtrados, com prévia e saída em PDF.
 - Tabela de acidentes com exportação em CSV e Excel.
 
