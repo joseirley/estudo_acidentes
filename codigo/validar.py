@@ -17,7 +17,8 @@ sys.path.insert(0, AQUI)
 from preparar_dados import faixa_idade, VEIC, ENV, FAIXAS, SEXO, PISTAS, FASES, DIAS  # mesmas regras de negócio
 
 a = pd.read_csv(os.path.join(RAIZ, 'acidentes_tac_tsac.csv'), low_memory=False)
-v = pd.read_csv(os.path.join(RAIZ, 'veiculo_pessoa.csv'))
+v = pd.read_csv(os.path.join(RAIZ, 'pessoa.csv'))
+vv = pd.read_csv(os.path.join(RAIZ, 'veiculo.csv'))
 meta = json.load(open(os.path.join(AQUI, 'dados_painel.json'), encoding='utf-8'))['meta']
 mun_idx = {m[0]: i for i, m in enumerate(meta['mun'])}
 
@@ -29,15 +30,17 @@ def ok(cond, txt):
 # ------------------------------------------------------------------ testes estáticos
 R.append('| | Teste |'); R.append('|---|---|')
 ok(a['id'].is_unique, f"Base de acidentes: {len(a):,} linhas e {a['id'].nunique():,} ids distintos (1 linha = 1 acidente)")
-ok(not v.duplicated().any(), f"Base de envolvidos: {len(v):,} linhas, nenhuma duplicada por completo")
+ok(not v.duplicated(['id', 'tipo_envolvido', 'idade', 'sexo']).any() and (v['total'] == 1).all(), f"Base de pessoas: {len(v):,} linhas, chave id × tipo_envolvido × idade × sexo sem repetição e total sempre igual a 1")
+ok(not vv.duplicated(['id', 'tipo_veiculo']).any() and (vv['total'] == 1).all(), f"Base de veículos: {len(vv):,} linhas, chave id × tipo_veiculo sem repetição e total sempre igual a 1")
 vi = v[v['id'].isin(a['id'])]
-ok(True, f"Envolvidos relacionados aos acidentes do painel: {len(vi):,} registros ({vi['id'].nunique():,} acidentes); {len(v) - len(vi):,} registros de {v['id'].nunique() - vi['id'].nunique():,} ids não pertencem à base filtrada de acidentes e são ignorados")
+wi = vv[vv['id'].isin(a['id'])].copy()
+ok(True, f"Na base do painel: {len(vi):,} registros de pessoas ({vi['id'].nunique():,} acidentes) e {len(wi):,} pares acidente × tipo de veículo ({wi['id'].nunique():,} acidentes); os demais ids estão fora do recorte de VMDA e são ignorados")
 n_por_id = vi.groupby('id').size()
 pes = a.set_index('id')['pessoas']
 ok((n_por_id <= pes.reindex(n_por_id.index)).all(),
-   f"Em nenhum acidente o nº de registros de envolvidos excede o campo pessoas; em {(n_por_id < pes.reindex(n_por_id.index)).sum():,} acidentes é menor (perfis idênticos agregados na origem)")
+   f"Em nenhum acidente o nº de registros de pessoas excede o campo pessoas; em {(n_por_id < pes.reindex(n_por_id.index)).sum():,} acidentes é menor (perfis idênticos agregados na origem)")
 j = a[['id', 'tac_pnct']].merge(vi, on='id', how='left')
-ok(True, f"Prova da distorção evitada: um join ingênuo acidentes × envolvidos teria {len(j):,} linhas e somaria TAC = {j['tac_pnct'].sum():,.2f} (o correto é {a['tac_pnct'].sum():,.2f})")
+ok(True, f"Prova da distorção evitada: um join ingênuo acidentes × pessoas teria {len(j):,} linhas e somaria TAC = {j['tac_pnct'].sum():,.2f} (o correto é {a['tac_pnct'].sum():,.2f})")
 t = 1e6 / (365 * a['vmda_pnct_total'] * a['vl_extensao_pnct'])
 ok(np.allclose(t, a['tac_pnct'], rtol=1e-9), "tac_pnct = 10^6 / (365 × vmda_pnct_total × vl_extensao_pnct) em todas as linhas (o painel recalcula com precisão de 1e-13)")
 ok(np.allclose(a['tac_pnct'] * a['valor_peso'], a['tsac_pnct'], rtol=1e-9), "tsac_pnct = tac_pnct × valor_peso em todas as linhas")
@@ -68,11 +71,11 @@ a['fase_c'] = a['fase_dia'].map({c: i for i, c in enumerate(FASES)})
 a['dia_c'] = a['dia_semana'].map({c: i for i, c in enumerate(DIAS)})
 vi = vi.copy()
 vi['sx'] = vi['sexo'].map({'Masculino': 0, 'Feminino': 1, 'Não Informado': 2, 'Ignorado': 2}).astype(np.uint8)
-vi['veic'] = vi['tipo_veiculo'].map({c: i for i, c in enumerate(VEIC)})
+wi['veic'] = wi['tipo_veiculo'].map({c: i for i, c in enumerate(VEIC)})
 vi['env'] = vi['tipo_envolvido'].map({c: i for i, c in enumerate(ENV)})
 vi['faixa'], _ = faixa_idade(vi['idade'], vi['tipo_envolvido'], vi['sx'])
 vi['sexo_c'] = vi['sx']
-PDIMS = {'veic': 'veic', 'env': 'env', 'faixa': 'faixa', 'sexo': 'sexo_c'}
+PDIMS = {'env': 'env', 'faixa': 'faixa', 'sexo': 'sexo_c'}
 SEVC = ['ilesos', 'feridos_leves', 'feridos_graves', 'mortos', 'ignorados']
 SEVK = ['ile', 'fl', 'fg', 'mor', 'ign']
 
@@ -91,6 +94,7 @@ def contexto(F, ign=()):
     if F.get('sev') and 'sev' not in ign: m &= (a[[SEVC[SEVK.index(k)] for k in F['sev']]] > 0).any(axis=1)
     pm = recs_ok(F, ign)
     if pm is not None: m &= a['id'].isin(vi.loc[pm, 'id'])
+    if F.get('veic') and 'veic' not in ign: m &= a['id'].isin(wi.loc[wi['veic'].isin(F['veic']), 'id'])
     return a[m]
 
 
@@ -125,10 +129,10 @@ def esperado(F):
         r = vi[vi['id'].isin(cx['id'])]
         rm = recs_ok(F, (d,))
         if rm is not None: r = r[rm.reindex(r.index)]
-        if d == 'veic':
-            r = r.drop_duplicates(['id', 'veic'])   # acidentes distintos por tipo de veículo
-        out[d] = np.bincount(r[col], minlength=len({'veic': VEIC, 'env': ENV, 'faixa': FAIXAS, 'sexo': SEXO}[d])).tolist()
+        out[d] = np.bincount(r[col], minlength=len({'env': ENV, 'faixa': FAIXAS, 'sexo': SEXO}[d])).tolist()
         out[d + '_univ'] = int(len(r))
+    w = wi[wi['id'].isin(contexto(F, ('veic',))['id'])]   # acidentes distintos por tipo de veículo
+    out['veic'] = np.bincount(w['veic'], minlength=len(VEIC)).tolist(); out['veic_univ'] = int(len(w))
     return out
 
 
@@ -150,9 +154,9 @@ E = esperado({})  # base inteira, sem filtro de ano
 ok(sum(E['mes']) == E['total'] and sum(E['pista']) == E['total'] and sum(E['fase']) == E['total'] and sum(E['dia']) == E['total'],
    f"Mês, tipo de pista, fase do dia e dia da semana somam exatamente o total de acidentes ({E['total']:,}); não há categoria nula nesses campos")
 ok(sum(E['env']) == sum(E['faixa']) == sum(E['sexo']) == E['env_univ'] == len(vi),
-   f"Envolvimento, faixa etária e sexo somam o universo de registros de envolvidos ({len(vi):,}); faixa “Não informada” = {E['faixa'][-1]:,}")
-ok(sum(E['veic']) == E['veic_univ'] == vi.drop_duplicates(['id', 'tipo_veiculo']).shape[0],
-   f"Tipo de veículo soma o universo de pares acidente × tipo ({E['veic_univ']:,}); {a['id'].isin(vi['id']).sum():,} acidentes têm envolvidos e {(~a['id'].isin(vi['id'])).sum()} não têm registro na base de envolvidos")
+   f"Envolvimento, faixa etária e sexo somam o universo de registros de pessoas ({len(vi):,}); faixa “Não informada” = {E['faixa'][-1]:,}")
+ok(sum(E['veic']) == E['veic_univ'] == len(wi),
+   f"Tipo de veículo soma o universo de pares acidente × tipo ({E['veic_univ']:,}); {a['id'].isin(vi['id']).sum():,} acidentes têm registros e {(~a['id'].isin(vi['id'])).sum()} não têm registro nas bases de veículos e pessoas")
 ok(sum(E['sev']) == int(sev.sum()), f"Severidade soma {sum(E['sev']):,} pessoas classificadas (= soma das cinco colunas de severidade)")
 
 import re

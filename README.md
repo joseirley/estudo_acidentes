@@ -17,7 +17,7 @@ Painel interativo dos acidentes registrados pela Polícia Rodoviária Federal (P
 ## Fontes
 
 - Acidentes: Portal de Dados Abertos da PRF, associados aos trechos do PNCT (VMDA e extensão).
-- Envolvidos (veículos e pessoas): base da PRF relacionada aos acidentes pelo campo `id`.
+- Veículos e pessoas: duas bases da PRF, separadas, cada uma relacionada aos acidentes pelo campo `id`.
 - Malha municipal e rodoviária: IBGE e SNV 2024.01 (DNIT). Os limites estaduais são obtidos do IBGE pelo navegador na primeira abertura.
 
 ## Arquivos

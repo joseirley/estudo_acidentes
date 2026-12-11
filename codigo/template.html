@@ -126,7 +126,7 @@ body.fs-on::after{content:"";position:fixed;inset:0;background:rgba(26,26,26,.45
         <p>Este painel analisa os acidentes de trânsito registrados pela <b>Polícia Rodoviária Federal (PRF)</b> nas rodovias federais. Os dados vêm da base de acidentes publicada no <a href="https://www.gov.br/prf/pt-br/acesso-a-informacao/dados-abertos/dados-abertos-da-prf" target="_blank" rel="noopener">Portal de Dados Abertos da PRF</a>.</p>
         <p>A base de análise vai de <b>__DATA_MIN__ a __DATA_MAX__</b>. Cada acidente foi associado ao trecho rodoviário de referência do <b>Plano Nacional de Contagem de Tráfego (PNCT/DNIT)</b>, de onde vêm o volume de tráfego (VMDA) e a extensão usados nos indicadores, e ao <b>município</b> em que ocorreu, por associação espacial com a malha municipal (código <code>cd_mun</code>). Nesta versão não há distinção entre rodovias sob gestão pública e concedidas.</p>
         <p>A análise considera apenas os acidentes ocorridos em <b>trechos rodoviários com volume médio diário (VMDA) igual ou superior a 1.000 veículos/dia</b>.</p>
-        <div class="aviso"><b>Atenção:</b> os dados de <b>2026</b> vão apenas até <b>outubro</b>. Ao comparar anos, considere que 2026 é um ano parcial. Além disso, os gráficos de pessoas e veículos usam a base de envolvidos, que tem granularidade própria (veja “Envolvidos” em Conceitos).</div>
+        <div class="aviso"><b>Atenção:</b> os dados de <b>2026</b> vão apenas até <b>outubro</b>. Ao comparar anos, considere que 2026 é um ano parcial. Além disso, os gráficos de pessoas e veículos usam bases próprias de veículos e de pessoas, com granularidade diferente da de acidentes (veja “Envolvidos” em Conceitos).</div>
         <div class="nums">
           <div><span>__N_ACID__</span>acidentes na base</div>
           <div><span>2018–2026</span>horizonte de análise</div>
@@ -140,7 +140,7 @@ body.fs-on::after{content:"";position:fixed;inset:0;background:rgba(26,26,26,.45
         <ul>
           <li>Escolha um ano por vez e use os filtros de UF, município, BR e a faixa de VMDA no topo do painel. As listas se restringem umas às outras: ao escolher uma UF, só aparecem os municípios e BRs dela.</li>
           <li>Clique em barras, fatias, municípios do mapa ou linhas da tabela para filtrar o painel inteiro. Clique de novo para remover.</li>
-          <li>Os filtros de pessoas e veículos (tipo de veículo, envolvimento, faixa etária e sexo) restringem os acidentes aos que têm ao menos um envolvido com a característica escolhida.</li>
+          <li>Os filtros de pessoas e veículos (tipo de veículo, envolvimento, faixa etária e sexo) restringem os acidentes aos que têm ao menos um veículo ou uma pessoa com a característica escolhida.</li>
           <li>No mapa, alterne entre o fundo de ruas e o de satélite e passe o mouse sobre as rodovias do SNV para ver suas características.</li>
           <li>Exporte os acidentes filtrados para CSV ou Excel na tabela detalhada.</li>
         </ul>
@@ -159,7 +159,7 @@ body.fs-on::after{content:"";position:fixed;inset:0;background:rgba(26,26,26,.45
         <dt>Base de dados</dt>
         <dd>Disponível na seção de dados abertos do portal da PRF na internet. A base de acidentes tem um registro por acidente (identificador <code>id</code>), totalizando __N_ACID__ acidentes. O total de acidentes do painel é sempre a contagem de identificadores únicos, e as médias de TAC e TSAC PNCT são calculadas diretamente sobre essa base, sem duplicações.</dd>
         <dt>Envolvidos (pessoas e veículos)</dt>
-        <dd>A base de envolvidos traz, para cada acidente, as combinações <b>distintas</b> de tipo de veículo, tipo de envolvimento, idade e sexo. Duas pessoas com as mesmas características no mesmo acidente aparecem como um único registro, por isso cada linha é um <b>perfil de envolvido</b>, e não necessariamente uma pessoa. São __N_REG__ registros, frente a __N_PES__ pessoas informadas na base de acidentes. Os gráficos de tipo de envolvimento, faixa etária e sexo contam esses registros; o gráfico de tipo de veículo conta acidentes distintos com cada tipo de veículo; e o gráfico de severidade usa as contagens de pessoas da própria base de acidentes. Nenhum desses gráficos multiplica acidentes ou pessoas pelo relacionamento entre as tabelas.</dd>
+        <dd>São duas bases, ligadas aos acidentes pelo campo <code>id</code>. A de <b>veículos</b> traz os tipos de veículo distintos de cada acidente. A de <b>pessoas</b> traz as combinações <b>distintas</b> de tipo de envolvimento, idade e sexo: duas pessoas com as mesmas características no mesmo acidente aparecem como um único registro. São __N_REG__ registros de pessoas, frente a __N_PES__ pessoas informadas na base de acidentes. Os gráficos de tipo de envolvimento, faixa etária e sexo contam esses registros; o gráfico de tipo de veículo conta acidentes distintos com cada tipo de veículo; e o gráfico de severidade usa as contagens de pessoas da própria base de acidentes. Nenhum desses gráficos multiplica acidentes ou pessoas pelo relacionamento entre as tabelas.</dd>
         <dt>Faixa etária</dt>
         <dd>Construída a partir do campo idade. Idades acima de 110 anos, idade zero de condutores, testemunhas e cavaleiros (ou de pessoas sem sexo informado) e condutores com menos de 10 anos são tratados como <b>não informados</b> e ficam fora das faixas válidas. Idade zero de passageiros e pedestres com sexo informado é considerada válida (menos de 1 ano).</dd>
         <dt>Ferramentas computacionais</dt>
@@ -286,7 +286,7 @@ body.fs-on::after{content:"";position:fixed;inset:0;background:rgba(26,26,26,.45
     </div>
   </div>
 
-  <div class="bloco"><h2>Pessoas e veículos envolvidos</h2><div class="sub">Base de envolvidos relacionada aos acidentes pelo campo <code>id</code>.</div></div>
+  <div class="bloco"><h2>Pessoas e veículos envolvidos</h2><div class="sub">Bases de veículos e de pessoas relacionadas aos acidentes pelo campo <code>id</code>.</div></div>
   <div class="nota-env" id="notaEnv"></div>
   <div class="row">
     <div class="card">
@@ -296,19 +296,19 @@ body.fs-on::after{content:"";position:fixed;inset:0;background:rgba(26,26,26,.45
     </div>
     <div class="card">
       <div class="sec">Pessoas envolvidas por tipo de envolvimento</div>
-      <div class="sub">Registros distintos de envolvidos (perfis únicos por acidente). Clique para filtrar.</div>
+      <div class="sub">Registros distintos de pessoas (perfis únicos por acidente). Clique para filtrar.</div>
       <div class="chart alto" id="cEnv"></div>
     </div>
   </div>
   <div class="row r3">
     <div class="card">
       <div class="sec">Pessoas envolvidas por faixa etária</div>
-      <div class="sub">Registros distintos de envolvidos. Idades ausentes, acima de 110 anos ou inconsistentes ficam em “Não informada”. Clique para filtrar.</div>
+      <div class="sub">Registros distintos de pessoas. Idades ausentes, acima de 110 anos ou inconsistentes ficam em “Não informada”. Clique para filtrar.</div>
       <div class="chart alto" id="cFaixa"></div>
     </div>
     <div class="card">
       <div class="sec">Pessoas envolvidas por sexo</div>
-      <div class="sub">Participação percentual dos registros distintos de envolvidos. Clique em uma fatia para filtrar.</div>
+      <div class="sub">Participação percentual dos registros distintos de pessoas. Clique em uma fatia para filtrar.</div>
       <div class="chart alto" id="cSexo"></div>
     </div>
   </div>

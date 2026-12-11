@@ -1,16 +1,16 @@
 """
 Painel v5 – preparação dos dados.
 
-Lê as três bases do painel v5, trata a granularidade de cada uma e gera
+Lê as quatro bases do painel v5, trata a granularidade de cada uma e gera
 `build/dados_painel.json` (metadados + blobs binários gzip/base64) que o
 script `montar_painel.py` embute no HTML final.
 
 Unidades de análise:
   * acidentes_tac_tsac.csv  -> 1 linha = 1 acidente (id único)
-  * veiculo_pessoa.csv      -> 1 linha = 1 PERFIL DISTINTO de envolvido
-                               (id × tipo_veiculo × tipo_envolvido × idade × sexo),
-                               resultado de um GROUP BY na origem; pessoas
-                               idênticas no mesmo acidente aparecem uma só vez.
+  * veiculo.csv             -> 1 linha = 1 par acidente × tipo de veículo (id × tipo_veiculo)
+  * pessoa.csv              -> 1 linha = 1 perfil de pessoa no acidente
+                               (id × tipo_envolvido × idade × sexo); pessoas com perfil
+                               idêntico no mesmo acidente aparecem uma só vez (total = 1)
   * acidentes_mun.geojson   -> 1 feição = 1 município (cd_mun)
 """
 import base64, gzip, json, os, sys
@@ -20,7 +20,8 @@ import pandas as pd
 AQUI = os.path.dirname(os.path.abspath(__file__))
 RAIZ = os.path.dirname(AQUI)
 F_ACID = os.path.join(RAIZ, 'acidentes_tac_tsac.csv')
-F_VP = os.path.join(RAIZ, 'veiculo_pessoa.csv')
+F_VEIC = os.path.join(RAIZ, 'veiculo.csv')
+F_PES = os.path.join(RAIZ, 'pessoa.csv')
 F_GEO = os.path.join(RAIZ, 'base', 'acidentes_mun.geojson')
 SAIDA = os.path.join(AQUI, 'dados_painel.json')
 TOL_SIMPLIFICA = 0.004   # graus (~400 m) para simplificar a malha municipal
@@ -153,44 +154,50 @@ def main():
         col[k] = a[c].to_numpy(np.uint8)
 
     # ---------------------------------------------------------------- envolvidos
-    print('lendo veículos/pessoas…')
-    v = pd.read_csv(F_VP)
-    rel['vp_linhas'] = int(len(v))
-    rel['vp_linhas_duplicadas'] = int(v.duplicated().sum())
-    v = v.drop_duplicates()
-    rel['vp_ids_unicos'] = int(v['id'].nunique())
     pos = pd.Series(np.arange(N, dtype=np.int64), index=a['id'].to_numpy())
-    v['ai'] = v['id'].map(pos)
-    fora = v['ai'].isna()
-    rel['vp_linhas_fora_da_base_acidentes'] = int(fora.sum())
-    rel['vp_ids_fora_da_base_acidentes'] = int(v.loc[fora, 'id'].nunique())
-    v = v[~fora].copy()
-    v['ai'] = v['ai'].astype(np.int64)
-    rel['vp_linhas_na_base'] = int(len(v))
+
+    def ler_base(arq, nome, chave):
+        """Lê uma base de envolvidos, confere a unidade (chave única, total = 1) e liga ao acidente pelo id."""
+        d = pd.read_csv(arq)
+        rel[nome + '_linhas'] = int(len(d))
+        if d.duplicated(chave).any() or (d['total'] != 1).any():
+            raise SystemExit(f'{nome}: chave repetida ou total diferente de 1; rever a unidade de contagem do painel')
+        d['ai'] = d['id'].map(pos)
+        rel[nome + '_linhas_fora_da_base_acidentes'] = int(d['ai'].isna().sum())
+        d = d[d['ai'].notna()].copy()
+        d['ai'] = d['ai'].astype(np.int64)
+        rel[nome + '_linhas_na_base'] = int(len(d))
+        rel['acidentes_sem_' + nome] = int(N - d['ai'].nunique())
+        return d
+
+    print('lendo veículos…')
+    ve = ler_base(F_VEIC, 'veiculo', ['id', 'tipo_veiculo'])
+    # tipos de veículo presentes em cada acidente: máscara de 7 bits (chave única => soma = OU)
+    col['vm'] = np.bincount(ve['ai'].to_numpy(), weights=2.0 ** cod(ve['tipo_veiculo'], VEIC), minlength=N).astype(np.uint8)
+
+    print('lendo pessoas…')
+    v = ler_base(F_PES, 'pessoa', ['id', 'tipo_envolvido', 'idade', 'sexo'])
     v['sx'] = v['sexo'].map({'Masculino': 0, 'Feminino': 1, 'Não Informado': 2, 'Ignorado': 2})
     if v['sx'].isna().any():
         raise SystemExit('sexo inesperado: ' + str(v.loc[v['sx'].isna(), 'sexo'].unique()))
     v['sx'] = v['sx'].astype(np.uint8)
-    v['vc'] = cod(v['tipo_veiculo'], VEIC)
     v['en'] = cod(v['tipo_envolvido'], ENV)
     v['fx'], rel['idade_tratamento'] = faixa_idade(v['idade'], v['tipo_envolvido'], v['sx'])
-    v = v.sort_values(['ai', 'vc', 'en', 'fx', 'sx'], kind='mergesort')
+    v = v.sort_values(['ai', 'en', 'fx', 'sx'], kind='mergesort')
     nvp = np.bincount(v['ai'].to_numpy(), minlength=N)
-    rel['acidentes_sem_envolvidos'] = int((nvp == 0).sum())
-    rel['acidentes_sem_envolvidos_ids'] = a.loc[nvp == 0, 'id'].astype(int).tolist()[:200]
-    rel['vp_linhas_maior_que_pessoas'] = int((nvp > col['pes']).sum())
-    rel['vp_linhas_menor_que_pessoas'] = int(((nvp < col['pes']) & (nvp > 0)).sum())
+    rel['pessoa_linhas_maior_que_pessoas'] = int((nvp > col['pes']).sum())
+    rel['pessoa_linhas_menor_que_pessoas'] = int(((nvp < col['pes']) & (nvp > 0)).sum())
     if nvp.max() > 65535:
         raise SystemExit('nvp grande demais')
     col['nvp'] = nvp.astype(np.uint16)
-    # registro empacotado em 16 bits: veículo(3) | envolvimento(3) | faixa(4) | sexo(2)
-    rec = (v['vc'].to_numpy(np.uint16) | (v['en'].to_numpy(np.uint16) << 3) |
-           (v['fx'].to_numpy(np.uint16) << 6) | (v['sx'].to_numpy(np.uint16) << 10)).astype(np.uint16)
+    # registro de pessoa em 16 bits: envolvimento(3) << 3 | faixa(4) << 6 | sexo(2) << 10
+    rec = ((v['en'].to_numpy(np.uint16) << 3) | (v['fx'].to_numpy(np.uint16) << 6) |
+           (v['sx'].to_numpy(np.uint16) << 10)).astype(np.uint16)
 
     # ---------------------------------------------------------------- binário dos acidentes
     ordem = [('idd', 'i4'), ('seg', 'u2'), ('km', 'u2'), ('mun', 'u2'), ('br', 'u2'), ('nvp', 'u2'),
              ('ano', 'u1'), ('mes', 'u1'), ('dd', 'u1'), ('dia', 'u1'), ('fase', 'u1'), ('pista', 'u1'), ('uf', 'u1'), ('peso', 'u1'),
-             ('pes', 'u1'), ('ile', 'u1'), ('fl', 'u1'), ('fg', 'u1'), ('mor', 'u1'), ('ign', 'u1')]
+             ('pes', 'u1'), ('ile', 'u1'), ('fl', 'u1'), ('fg', 'u1'), ('mor', 'u1'), ('ign', 'u1'), ('vm', 'u1')]
     partes, cols, off = [], [], 0
     seg_bytes = seg['vmda_pnct_total'].to_numpy('<u4').tobytes() + seg['ext_m'].to_numpy('<u4').tobytes()
     cols.append({'n': 'seg_vmda', 't': 'u4', 'o': 0, 'l': len(seg)}); cols.append({'n': 'seg_ext', 't': 'u4', 'o': 4 * len(seg), 'l': len(seg)})

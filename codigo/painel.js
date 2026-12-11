@@ -87,9 +87,10 @@ const dataTxt = i => String(D.dd[i]).padStart(2, '0') + '/' + String(D.mes[i]).p
 const ymTxt = ym => MESES[ym % 12] + '/' + String(ANO0 + Math.floor(ym / 12)).slice(2);
 const ymLongo = ym => MESES_N[ym % 12] + ' de ' + (ANO0 + Math.floor(ym / 12));
 
-/* dimensões dos envolvidos: registro empacotado em 16 bits */
+/* dimensões dos envolvidos. Veículo (base veiculo.csv): máscara de tipos por acidente (D.vm).
+   Envolvimento, faixa e sexo (base pessoa.csv): registro empacotado em 16 bits. As duas bases só se ligam pelo acidente. */
 const PD = [
-  {k: 'veic', get: r => r & 7, cats: () => CAT.veic, nome: 'Tipo de veículo'},
+  {k: 'veic', get: () => 0, cats: () => CAT.veic, nome: 'Tipo de veículo'},
   {k: 'env', get: r => (r >> 3) & 7, cats: () => CAT.env, nome: 'Envolvimento'},
   {k: 'faixa', get: r => (r >> 6) & 15, cats: () => CAT.faixa, nome: 'Faixa etária'},
   {k: 'sexo', get: r => (r >> 10) & 3, cats: () => CAT.sexo, nome: 'Sexo'},
@@ -107,9 +108,9 @@ function sanear() {
     for (const m of [...S.muns]) if (m !== SEM_MUN && !S.ufs.has(MUN_UF[m])) S.muns.delete(m); }
 }
 let CACHE = new Map();
-/* tabela de consulta (4096 combinações) dos registros que atendem aos filtros de envolvidos */
+/* tabela de consulta (4096 combinações) dos registros de pessoas que atendem aos filtros de pessoas */
 function lutEnv(ig) {
-  const dims = PD.filter(d => S[d.k].size && !ig.has(d.k));
+  const dims = PD.filter(d => d.k !== 'veic' && S[d.k].size && !ig.has(d.k));
   if (!dims.length) return null;
   const key = 'lut|' + dims.map(d => d.k).join();
   if (CACHE.has(key)) return CACHE.get(key);
@@ -117,13 +118,19 @@ function lutEnv(ig) {
   for (let r = 0; r < 4096; r++) { let ok = 1; for (const d of dims) if (!S[d.k].has(d.get(r))) { ok = 0; break; } lut[r] = ok; }
   CACHE.set(key, lut); return lut;
 }
-/* acidentes com ao menos um registro de envolvido que atende, no mesmo registro, a todos os filtros de envolvidos */
+/* acidentes com ao menos um veículo dos tipos escolhidos e ao menos uma pessoa que atende, sozinha, a todos os filtros de pessoas */
 function acidEnv(ig) {
-  const lut = lutEnv(ig); if (!lut) return null;
+  const lut = lutEnv(ig); let mv = 0;
+  if (!ig.has('veic')) for (const b of S.veic) mv |= 1 << b;
+  if (!lut && !mv) return null;
   const key = 'acc|' + PD.filter(d => S[d.k].size && !ig.has(d.k)).map(d => d.k).join();
   if (CACHE.has(key)) return CACHE.get(key);
   const out = new Uint8Array(N);
-  for (let i = 0; i < N; i++) for (let j = RS[i], e = RS[i + 1]; j < e; j++) if (lut[REC[j]]) { out[i] = 1; break; }
+  for (let i = 0; i < N; i++) {
+    if (mv && !(D.vm[i] & mv)) continue;
+    if (!lut) { out[i] = 1; continue; }
+    for (let j = RS[i], e = RS[i + 1]; j < e; j++) if (lut[REC[j]]) { out[i] = 1; break; }
+  }
   CACHE.set(key, out); return out;
 }
 function faixasAno() {
@@ -179,7 +186,7 @@ function porBR(ix) { const M = new Map();
 function porYM(ix, y0, y1) { const n = y1 - y0 + 1, c = new Array(n).fill(0), t = new Array(n).fill(0), s = new Array(n).fill(0);
   for (const i of ix) { const k = YM[i] - y0; if (k < 0 || k >= n) continue; c[k]++; t[k] += TAC[i]; s[k] += TSAC[i]; } return {c, t, s}; }
 function sevSoma(ix) { return SEV.map(([k]) => { let s = 0; const a = D[k]; for (const i of ix) s += a[i]; return s; }); }
-/* contagem de envolvidos: registros dos acidentes do contexto que atendem aos demais filtros de envolvidos.
+/* contagem de envolvidos: registros de pessoas dos acidentes do contexto que atendem aos demais filtros de pessoas.
    Tipo de veículo conta acidentes distintos por tipo (pares acidente × tipo). */
 let GET = null;
 function tabelasEnv() { GET = PD.map(d => { const t = new Uint8Array(4096); for (let r = 0; r < 4096; r++) t[r] = d.get(r); return t; }); }
@@ -190,10 +197,10 @@ function contaEnvDims(dims, ix, lut) {
   const iV = dims.indexOf('veic'), outros = pos.map((p, q) => q).filter(q => q !== iV);
   let nrec = 0;
   for (const i of ix) {
-    let m = 0;
-    for (let j = RS[i], e = RS[i + 1]; j < e; j++) { const r = REC[j]; if (lut && !lut[r]) continue;
-      nrec++; for (const q of outros) arrs[q][tabs[q][r]]++; m |= 1 << (r & 7); }
-    if (iV >= 0 && m) for (let b = 0; b < 7; b++) if (m & (1 << b)) { arrs[iV][b]++; res.veic.univ++; }
+    const m = iV >= 0 ? D.vm[i] : 0;
+    if (outros.length) for (let j = RS[i], e = RS[i + 1]; j < e; j++) { const r = REC[j]; if (lut && !lut[r]) continue;
+      nrec++; for (const q of outros) arrs[q][tabs[q][r]]++; }
+    if (m) for (let b = 0; b < 7; b++) if (m & (1 << b)) { arrs[iV][b]++; res.veic.univ++; }
   }
   for (const q of outros) res[dims[q]].univ = nrec;
   return res;
@@ -665,7 +672,7 @@ const COLS = [
   ['fase', 'Fase do dia', i => CAT.fase[D.fase[i]], 's'], ['dia', 'Dia da semana', i => CAT.dia[D.dia[i]], 's'],
   ['vmda', 'VMDA PNCT', i => VMDA[i], 'n'], ['ext', 'Extensão PNCT (km)', extV, 'n'], ['pes', 'Pessoas', i => D.pes[i], 'n'], ['ile', 'Ilesos', i => D.ile[i], 'n'],
   ['fl', 'Feridos leves', i => D.fl[i], 'n'], ['fg', 'Feridos graves', i => D.fg[i], 'n'], ['mor', 'Mortos', i => D.mor[i], 'n'], ['ign', 'Ignorados', i => D.ign[i], 'n'],
-  ['nvp', 'Reg. envolvidos', i => D.nvp[i], 'n'], ['peso', 'Peso UPS', i => D.peso[i], 'n'], ['tac', 'TAC PNCT', i => TAC[i], 'n'], ['tsac', 'TSAC PNCT', i => TSAC[i], 'n'],
+  ['nvp', 'Reg. pessoas', i => D.nvp[i], 'n'], ['peso', 'Peso UPS', i => D.peso[i], 'n'], ['tac', 'TAC PNCT', i => TAC[i], 'n'], ['tsac', 'TSAC PNCT', i => TSAC[i], 'n'],
 ];
 const TB = {ord: null, dir: -1, pag: 1, tam: 50, q: '', linhas: []};
 function linhasTabela(ix) {
@@ -700,7 +707,7 @@ const EXP = [['id', i => ID[i]], ['data', i => (D.ano[i] + ANO0) + '-' + String(
   ['uf', i => CAT.uf[D.uf[i]]], ['cd_mun', i => D.mun[i] === SEM_MUN ? '' : MUN_COD[D.mun[i]]], ['municipio', i => D.mun[i] === SEM_MUN ? '' : MUN_NOME[D.mun[i]]],
   ['br', i => D.br[i]], ['km', i => D.km[i] / 10], ['tipo_pista', i => CAT.pista[D.pista[i]]], ['fase_dia', i => CAT.fase[D.fase[i]]], ['dia_semana', i => CAT.dia[D.dia[i]]],
   ['vmda_pnct_total', i => VMDA[i]], ['vl_extensao_pnct', extV], ['pessoas', i => D.pes[i]], ['ilesos', i => D.ile[i]], ['feridos_leves', i => D.fl[i]],
-  ['feridos_graves', i => D.fg[i]], ['mortos', i => D.mor[i]], ['ignorados', i => D.ign[i]], ['registros_envolvidos', i => D.nvp[i]], ['valor_peso', i => D.peso[i]], ['tac_pnct', i => TAC[i]], ['tsac_pnct', i => TSAC[i]]];
+  ['feridos_graves', i => D.fg[i]], ['mortos', i => D.mor[i]], ['ignorados', i => D.ign[i]], ['registros_pessoas', i => D.nvp[i]], ['valor_peso', i => D.peso[i]], ['tac_pnct', i => TAC[i]], ['tsac_pnct', i => TSAC[i]]];
 function exportarCSV() {
   const partes = ['﻿' + EXP.map(e => e[0]).join(';') + '\n']; let buf = [];
   for (const i of TB.linhas) { buf.push(EXP.map(([, f]) => { const v = f(i); return typeof v === 'number' ? (Number.isNaN(v) ? '' : String(v).replace('.', ',')) : '"' + String(v).replace(/"/g, '""') + '"'; }).join(';'));
@@ -784,7 +791,7 @@ function atualizar(origem) {
   sanear(); CACHE = new Map();
   const ix = contexto(), k = kpis(ix);
   Object.assign(AGG, {kpis: k});
-  $('#kTot').textContent = fInt(k.total); $('#kTotS').textContent = fInt(k.pes) + ' pessoas envolvidas · ' + fInt(k.nvp) + ' registros de envolvidos';
+  $('#kTot').textContent = fInt(k.total); $('#kTotS').textContent = fInt(k.pes) + ' pessoas envolvidas · ' + fInt(k.nvp) + ' registros de pessoas';
   $('#kTac').textContent = fDec(k.mtac, 4); $('#kTacS').textContent = 'média de ' + fInt(k.total) + ' acidentes · soma ' + fDec(k.tac);
   $('#kTsac').textContent = fDec(k.mtsac, 4); $('#kTsacS').textContent = 'média de ' + fInt(k.total) + ' acidentes · soma ' + fDec(k.tsac);
 
@@ -864,17 +871,18 @@ function atualizar(origem) {
     fmtTip: (c, s, v) => `<b>${CAT.veic[ordV[c]]}</b><br>${fInt(v)} acidentes com esse tipo de veículo<br>${fPct(ev.nacc ? v / ev.nacc * 100 : 0)} dos ${fInt(ev.nacc)} acidentes do contexto<br>${fPct(ev.univ ? v / ev.univ * 100 : 0)} dos ${fInt(ev.univ)} pares acidente × tipo`,
     onCat: c => { toggle(S.veic, ordV[c]); atualizar(); }});
   barras($('#cEnv'), {cats: CAT.env, series: [{name: 'Registros', color: COR.lilas, values: ee.cnt}], total: ee.univ, selCats: S.env, fmtY: v => fInt(v), rotulos: v => fInt(v),
-    fmtTip: (c, s, v) => `<b>${CAT.env[c]}</b><br>${fInt(v)} registros de envolvidos<br>${fPct(ee.univ ? v / ee.univ * 100 : 0)} do total`, onCat: c => { toggle(S.env, c); atualizar(); }});
+    fmtTip: (c, s, v) => `<b>${CAT.env[c]}</b><br>${fInt(v)} registros de pessoas<br>${fPct(ee.univ ? v / ee.univ * 100 : 0)} do total`, onCat: c => { toggle(S.env, c); atualizar(); }});
   const fxCats = CAT.faixa.map(f => f === 'Não informada' ? 'Não inf.' : f.replace(' a ', '–').replace(' ou mais', '+'));
   barras($('#cFaixa'), {cats: fxCats, series: [{name: 'Registros', color: COR.roxo, values: ef.cnt}], total: ef.univ, selCats: S.faixa, fmtY: v => fInt(v), rotulos: v => fInt(v),
     cores: CAT.faixa.map(f => f === 'Não informada' ? COR.cinza : COR.roxo),
     fmtTip: (c, s, v) => { const val = ef.univ - ef.cnt[ef.cnt.length - 1];
-      return `<b>${CAT.faixa[c]}${c < CAT.faixa.length - 1 ? ' anos' : ''}</b><br>${fInt(v)} registros de envolvidos<br>${fPct(ef.univ ? v / ef.univ * 100 : 0)} do total` + (c < CAT.faixa.length - 1 ? `<br>${fPct(val ? v / val * 100 : 0)} das idades válidas` : ''); },
+      return `<b>${CAT.faixa[c]}${c < CAT.faixa.length - 1 ? ' anos' : ''}</b><br>${fInt(v)} registros de pessoas<br>${fPct(ef.univ ? v / ef.univ * 100 : 0)} do total` + (c < CAT.faixa.length - 1 ? `<br>${fPct(val ? v / val * 100 : 0)} das idades válidas` : ''); },
     onCat: c => { toggle(S.faixa, c); atualizar(); }});
   rosca($('#cSexo'), {cats: CAT.sexo, values: es.cnt, cores: COR_SEXO, sel: S.sexo, unidade: 'registros', pizza: true, onClick: i => { toggle(S.sexo, i); atualizar(); }});
-  $('#notaEnv').innerHTML = `No contexto atual há <b>${fInt(ee.univ)}</b> registros de envolvidos em <b>${fInt(ee.nacc)}</b> acidentes, frente a <b>${fInt(kpis(contexto('env')).pes)}</b> pessoas informadas na base de acidentes. ` +
-    `Cada registro é um perfil distinto (acidente × tipo de veículo × envolvimento × idade × sexo): pessoas com características idênticas no mesmo acidente aparecem uma única vez, por isso o número de registros não corresponde exatamente ao de pessoas. ` +
-    `O gráfico de veículos conta <b>acidentes distintos</b> por tipo de veículo (não é possível identificar veículos individuais nessa base).`;
+  $('#notaEnv').innerHTML = `No contexto atual há <b>${fInt(ee.univ)}</b> registros de pessoas em <b>${fInt(ee.nacc)}</b> acidentes, frente a <b>${fInt(kpis(contexto('env')).pes)}</b> pessoas informadas na base de acidentes. ` +
+    `Cada registro é um perfil distinto (acidente × envolvimento × idade × sexo): pessoas com características idênticas no mesmo acidente aparecem uma única vez, por isso o número de registros fica abaixo do de pessoas. ` +
+    (S.faixa.size || S.sexo.size ? 'Com faixa etária ou sexo selecionados, são contados só os registros com essas características, e não todas as pessoas dos acidentes. ' : '') +
+    `O gráfico de veículos usa uma base própria e conta <b>acidentes distintos</b> por tipo de veículo. As bases de veículos e de pessoas se ligam apenas pelo acidente: escolher um tipo de veículo mostra todas as pessoas dos acidentes com esse tipo.`;
 
   // mapa (ignora a própria seleção de município), tabela, chips, filtros
   desenharMapa(contexto('muns'), origem);
@@ -1031,10 +1039,10 @@ function textosRelatorio() {
   T.sev = ts ? `Das ${fInt(ts)} pessoas classificadas por severidade, ${lista(SEV.map(([, n], j) => `<b>${n.toLowerCase()}</b> somam ${fInt(sv[j])} (${pctDe(sv[j], ts)})`))}.` : 'Sem dados.';
   const ev = AGG.veic; if (ev && ev.nacc) { const o = ordenar(ev.cnt, CAT.veic).filter(r => r[1]).slice(0, 3);
     T.veic = `Considerando acidentes distintos, os tipos de veículo mais presentes são ${lista(o.map(r => `<b>${esc(r[0])}</b> (em ${fInt(r[1])} acidentes; ${pctDe(r[1], ev.nacc)})`))}. Um mesmo acidente entra em mais de um tipo quando envolve veículos diferentes, por isso os percentuais não somam 100%.`; } else T.veic = 'Sem dados.';
-  const ee = AGG.env; c = ee && cat(ee.cnt, CAT.env); T.env = c ? `Entre os ${fInt(ee.univ)} registros distintos de envolvidos, predominam ${c.txt}.` : 'Sem dados.';
+  const ee = AGG.env; c = ee && cat(ee.cnt, CAT.env); T.env = c ? `Entre os ${fInt(ee.univ)} registros distintos de pessoas, predominam ${c.txt}.` : 'Sem dados.';
   const ef = AGG.faixa; if (ef && ef.univ) { const ni = ef.cnt[ef.cnt.length - 1], val = ef.univ - ni, o = ordenar(ef.cnt.slice(0, -1), CAT.faixa.slice(0, -1));
     T.faixa = `Entre os registros com idade válida (${fInt(val)}), a faixa mais frequente é <b>${o[0][0]} anos</b> (${fInt(o[0][1])}; ${pctDe(o[0][1], val)}), seguida por <b>${o[1][0]} anos</b> (${pctDe(o[1][1], val)}). ${fInt(ni)} registros (${pctDe(ni, ef.univ)}) não têm idade informada ou válida.`; } else T.faixa = 'Sem dados.';
-  const es = AGG.sexo; c = es && cat(es.cnt, CAT.sexo); T.sexo = c ? `Por sexo, os registros de envolvidos se dividem em ${c.txt}.` : 'Sem dados.';
+  const es = AGG.sexo; c = es && cat(es.cnt, CAT.sexo); T.sexo = c ? `Por sexo, os registros de pessoas se dividem em ${c.txt}.` : 'Sem dados.';
   return T;
 }
 
@@ -1070,11 +1078,11 @@ function montarRelatorio() {
   <h2 class="rel-bloco">Pessoas e veículos envolvidos</h2>
   <p class="rel-nota">${$('#notaEnv').innerHTML}</p>
   ${sec('Acidentes por tipo de veículo', 'Acidentes distintos com ao menos um veículo do tipo.', svgs.cVeic, T.veic)}
-  ${sec('Envolvidos por tipo de envolvimento', 'Registros distintos de envolvidos.', svgs.cEnv, T.env)}
+  ${sec('Envolvidos por tipo de envolvimento', 'Registros distintos de pessoas.', svgs.cEnv, T.env)}
   ${sec('Envolvidos por faixa etária', 'Idades ausentes, acima de 110 anos ou inconsistentes ficam em “Não informada”.', svgs.cFaixa, T.faixa)}
-  ${sec('Envolvidos por sexo', 'Participação percentual dos registros distintos de envolvidos.', svgs.cSexo, T.sexo)}
+  ${sec('Envolvidos por sexo', 'Participação percentual dos registros distintos de pessoas.', svgs.cSexo, T.sexo)}
   <section class="rel-sec rel-met"><h3>Notas metodológicas</h3>
-    <p>Cada gráfico considera todos os filtros ativos, exceto a seleção feita nele mesmo (filtragem cruzada), assim como no painel. TAC PNCT = 10<sup>6</sup> / (365 × VMDA PNCT × extensão do trecho); TSAC PNCT = TAC PNCT × peso UPS (13 com morte; 6 atropelamento com feridos; 4 com feridos; 1 sem vítimas). Os cartões mostram a média aritmética dos valores por acidente. Os registros de envolvidos são perfis distintos por acidente (tipo de veículo × envolvimento × idade × sexo) e não correspondem exatamente ao número de pessoas.</p></section>`;
+    <p>Cada gráfico considera todos os filtros ativos, exceto a seleção feita nele mesmo (filtragem cruzada), assim como no painel. TAC PNCT = 10<sup>6</sup> / (365 × VMDA PNCT × extensão do trecho); TSAC PNCT = TAC PNCT × peso UPS (13 com morte; 6 atropelamento com feridos; 4 com feridos; 1 sem vítimas). Os cartões mostram a média aritmética dos valores por acidente. Os registros de pessoas são perfis distintos por acidente (envolvimento × idade × sexo) e não correspondem exatamente ao número de pessoas.</p></section>`;
   return html;
 }
 
