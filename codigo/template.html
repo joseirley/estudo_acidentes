@@ -161,7 +161,7 @@ body.fs-on::after{content:"";position:fixed;inset:0;background:rgba(26,26,26,.45
         <dt>Envolvidos (pessoas e veículos)</dt>
         <dd>São duas bases, ligadas aos acidentes pelo campo <code>id</code>. A de <b>veículos</b> traz os tipos de veículo distintos de cada acidente. A de <b>pessoas</b> traz as combinações <b>distintas</b> de tipo de envolvimento, idade e sexo: duas pessoas com as mesmas características no mesmo acidente aparecem como um único registro. São __N_REG__ registros de pessoas, frente a __N_PES__ pessoas informadas na base de acidentes. Os gráficos de tipo de envolvimento, faixa etária e sexo contam esses registros; o gráfico de tipo de veículo conta acidentes distintos com cada tipo de veículo; e o gráfico de severidade usa as contagens de pessoas da própria base de acidentes. Nenhum desses gráficos multiplica acidentes ou pessoas pelo relacionamento entre as tabelas.</dd>
         <dt>Faixa etária</dt>
-        <dd>Construída a partir do campo idade. Idades acima de 110 anos, idade zero de condutores, testemunhas e cavaleiros (ou de pessoas sem sexo informado) e condutores com menos de 10 anos são tratados como <b>não informados</b> e ficam fora das faixas válidas. Idade zero de passageiros e pedestres com sexo informado é considerada válida (menos de 1 ano).</dd>
+        <dd>Construída a partir do campo idade. A idade <b>0</b> tem coluna própria, como referência: na origem ela indica, na maior parte dos casos, idade não preenchida, e também inclui crianças com menos de 1 ano. Idades acima de 110 anos e condutores de 1 a 9 anos são tratados como <b>não informados</b>.</dd>
         <dt>Ferramentas computacionais</dt>
         <dd>Software de banco de dados PostgreSQL/PostGIS; software de geoprocessamento QGIS; Python para preparação dos dados do painel.</dd>
       </dl>
@@ -303,7 +303,7 @@ body.fs-on::after{content:"";position:fixed;inset:0;background:rgba(26,26,26,.45
   <div class="row r3">
     <div class="card">
       <div class="sec">Pessoas envolvidas por faixa etária</div>
-      <div class="sub">Registros distintos de pessoas. Idades ausentes, acima de 110 anos ou inconsistentes ficam em “Não informada”. Clique para filtrar.</div>
+      <div class="sub">Registros distintos de pessoas. “0”: em geral, idade não preenchida na origem. Clique para filtrar.</div>
       <div class="chart alto" id="cFaixa"></div>
     </div>
     <div class="card">

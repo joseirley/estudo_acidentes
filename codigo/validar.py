@@ -73,7 +73,7 @@ vi = vi.copy()
 vi['sx'] = vi['sexo'].map({'Masculino': 0, 'Feminino': 1, 'Não Informado': 2, 'Ignorado': 2}).astype(np.uint8)
 wi['veic'] = wi['tipo_veiculo'].map({c: i for i, c in enumerate(VEIC)})
 vi['env'] = vi['tipo_envolvido'].map({c: i for i, c in enumerate(ENV)})
-vi['faixa'], _ = faixa_idade(vi['idade'], vi['tipo_envolvido'], vi['sx'])
+vi['faixa'], _ = faixa_idade(vi['idade'], vi['tipo_envolvido'])
 vi['sexo_c'] = vi['sx']
 PDIMS = {'env': 'env', 'faixa': 'faixa', 'sexo': 'sexo_c'}
 SEVC = ['ilesos', 'feridos_leves', 'feridos_graves', 'mortos', 'ignorados']
@@ -143,7 +143,7 @@ CEN = {
     '3 ano 2023 + BR-381 + VMDA 5.000–50.000': {'anos': [2023], 'brs': [381], 'vmda': [5000, 50000]},
     '4 ano 2025 + BH e Betim + plena noite + sábado/domingo': {'anos': [2025], 'muns': [BH, CONT], 'fase': [3], 'dia': [0, 6]},
     '5 ano 2022 + sexo feminino + pedestre (mesmo registro)': {'anos': [2022], 'sexo': [1], 'env': [2]},
-    '6 ano 2019 + motocicleta + 18 a 24 anos + SC,PR + com mortos': {'anos': [2019], 'veic': [1], 'faixa': [2], 'ufs': ['SC', 'PR'], 'sev': ['mor']},
+    '6 ano 2019 + motocicleta + 18 a 24 anos + SC,PR + com mortos': {'anos': [2019], 'veic': [1], 'faixa': [FAIXAS.index('18 a 24')], 'ufs': ['SC', 'PR'], 'sev': ['mor']},
     '7 ano 2018 + pista dupla + jan/dez + BR-101 e BR-116': {'anos': [2018], 'pista': [1], 'meses': [1, 12], 'brs': [101, 116]},
 }
 esp = {k: {'F': F, 'E': esperado(F)} for k, F in CEN.items()}
@@ -154,7 +154,7 @@ E = esperado({})  # base inteira, sem filtro de ano
 ok(sum(E['mes']) == E['total'] and sum(E['pista']) == E['total'] and sum(E['fase']) == E['total'] and sum(E['dia']) == E['total'],
    f"Mês, tipo de pista, fase do dia e dia da semana somam exatamente o total de acidentes ({E['total']:,}); não há categoria nula nesses campos")
 ok(sum(E['env']) == sum(E['faixa']) == sum(E['sexo']) == E['env_univ'] == len(vi),
-   f"Envolvimento, faixa etária e sexo somam o universo de registros de pessoas ({len(vi):,}); faixa “Não informada” = {E['faixa'][-1]:,}")
+   f"Envolvimento, faixa etária e sexo somam o universo de registros de pessoas ({len(vi):,}); idade “0” = {E['faixa'][0]:,} e “Não informada” = {E['faixa'][-1]:,}")
 ok(sum(E['veic']) == E['veic_univ'] == len(wi),
    f"Tipo de veículo soma o universo de pares acidente × tipo ({E['veic_univ']:,}); {a['id'].isin(vi['id']).sum():,} acidentes têm registros e {(~a['id'].isin(vi['id'])).sum()} não têm registro nas bases de veículos e pessoas")
 ok(sum(E['sev']) == int(sev.sum()), f"Severidade soma {sum(E['sev']):,} pessoas classificadas (= soma das cinco colunas de severidade)")

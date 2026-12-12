@@ -34,8 +34,8 @@ FASES_ROT = ['Amanhecer', 'Pleno dia', 'Anoitecer', 'Plena noite']
 PISTAS = ['Simples', 'Dupla', 'Múltipla']
 VEIC = ['Automóvel', 'Motocicleta', 'Caminhão', 'Caminhão-trator', 'Ônibus', 'Bicicleta', 'Outros']
 ENV = ['Condutor', 'Passageiro', 'Pedestre', 'Cavaleiro', 'Testemunha']
-FAIXAS = ['0 a 11', '12 a 17', '18 a 24', '25 a 34', '35 a 44', '45 a 54', '55 a 64', '65 a 74', '75 ou mais', 'Não informada']
-FX_LIM = [0, 12, 18, 25, 35, 45, 55, 65, 75, 200]
+FAIXAS = ['0', '1 a 11', '12 a 17', '18 a 24', '25 a 34', '35 a 44', '45 a 54', '55 a 64', '65 a 74', '75 ou mais', 'Não informada']
+FX_LIM = [0, 1, 12, 18, 25, 35, 45, 55, 65, 75, 200]
 SEXO = ['Masculino', 'Feminino', 'Não informado']
 IDADE_MAX = 110
 
@@ -44,27 +44,24 @@ def b64gz(buf: bytes) -> str:
     return base64.b64encode(gzip.compress(buf, 9, mtime=0)).decode('ascii')
 
 
-def faixa_idade(idade: pd.Series, env: pd.Series, sexo_cod: pd.Series) -> np.ndarray:
-    """Faixa etária com tratamento de idades ausentes/inválidas.
+def faixa_idade(idade: pd.Series, env: pd.Series) -> np.ndarray:
+    """Faixa etária. A idade 0 tem coluna própria: na origem ela é sobretudo
+    código de idade ausente, misturado com crianças de menos de 1 ano.
 
-    * idade > 110                      -> não informada (inválida)
-    * idade 0 de condutor, testemunha,
-      cavaleiro ou com sexo não inform. -> não informada (0 é o código de ausência)
-    * idade 0 de passageiro/pedestre
-      com sexo informado               -> válida (< 1 ano)
-    * condutor com menos de 10 anos    -> não informada (inconsistente)
+    * idade 0                          -> "0"
+    * idade > 110 ou negativa          -> não informada (inválida)
+    * condutor de 1 a 9 anos           -> não informada (inconsistente)
     """
     i = idade.to_numpy()
     e = env.to_numpy()
     invalida = (i > IDADE_MAX) | (i < 0)
-    zero_aus = (i == 0) & (~np.isin(e, ['Passageiro', 'Pedestre']) | (sexo_cod.to_numpy() == 2))
     cond_inc = (e == 'Condutor') & (i > 0) & (i < 10)
     fx = np.searchsorted(FX_LIM, i, side='right') - 1
-    fx = np.clip(fx, 0, 8)
-    fx[invalida | zero_aus | cond_inc] = 9
+    fx = np.clip(fx, 0, len(FAIXAS) - 2)
+    fx[invalida | cond_inc] = len(FAIXAS) - 1
     return fx.astype(np.uint8), {
+        'idade_zero': int((i == 0).sum()),
         'idade_maior_110': int(invalida.sum()),
-        'idade_zero_ausente': int(zero_aus.sum()),
         'condutor_menor_10': int(cond_inc.sum()),
     }
 
@@ -182,7 +179,7 @@ def main():
         raise SystemExit('sexo inesperado: ' + str(v.loc[v['sx'].isna(), 'sexo'].unique()))
     v['sx'] = v['sx'].astype(np.uint8)
     v['en'] = cod(v['tipo_envolvido'], ENV)
-    v['fx'], rel['idade_tratamento'] = faixa_idade(v['idade'], v['tipo_envolvido'], v['sx'])
+    v['fx'], rel['idade_tratamento'] = faixa_idade(v['idade'], v['tipo_envolvido'])
     v = v.sort_values(['ai', 'en', 'fx', 'sx'], kind='mergesort')
     nvp = np.bincount(v['ai'].to_numpy(), minlength=N)
     rel['pessoa_linhas_maior_que_pessoas'] = int((nvp > col['pes']).sum())

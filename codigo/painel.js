@@ -874,9 +874,9 @@ function atualizar(origem) {
     fmtTip: (c, s, v) => `<b>${CAT.env[c]}</b><br>${fInt(v)} registros de pessoas<br>${fPct(ee.univ ? v / ee.univ * 100 : 0)} do total`, onCat: c => { toggle(S.env, c); atualizar(); }});
   const fxCats = CAT.faixa.map(f => f === 'Não informada' ? 'Não inf.' : f.replace(' a ', '–').replace(' ou mais', '+'));
   barras($('#cFaixa'), {cats: fxCats, series: [{name: 'Registros', color: COR.roxo, values: ef.cnt}], total: ef.univ, selCats: S.faixa, fmtY: v => fInt(v), rotulos: v => fInt(v),
-    cores: CAT.faixa.map(f => f === 'Não informada' ? COR.cinza : COR.roxo),
-    fmtTip: (c, s, v) => { const val = ef.univ - ef.cnt[ef.cnt.length - 1];
-      return `<b>${CAT.faixa[c]}${c < CAT.faixa.length - 1 ? ' anos' : ''}</b><br>${fInt(v)} registros de pessoas<br>${fPct(ef.univ ? v / ef.univ * 100 : 0)} do total` + (c < CAT.faixa.length - 1 ? `<br>${fPct(val ? v / val * 100 : 0)} das idades válidas` : ''); },
+    cores: CAT.faixa.map(f => f === 'Não informada' || f === '0' ? COR.cinza : COR.roxo),
+    fmtTip: (c, s, v) => { const ult = CAT.faixa.length - 1, val = ef.univ - ef.cnt[0] - ef.cnt[ult], fx = c > 0 && c < ult;
+      return `<b>${c === 0 ? 'Idade 0' : CAT.faixa[c] + (fx ? ' anos' : '')}</b><br>${fInt(v)} registros de pessoas<br>${fPct(ef.univ ? v / ef.univ * 100 : 0)} do total` + (fx ? `<br>${fPct(val ? v / val * 100 : 0)} das idades de 1 a 110 anos` : c === 0 ? '<br>Em geral, idade não preenchida na origem' : ''); },
     onCat: c => { toggle(S.faixa, c); atualizar(); }});
   rosca($('#cSexo'), {cats: CAT.sexo, values: es.cnt, cores: COR_SEXO, sel: S.sexo, unidade: 'registros', pizza: true, onClick: i => { toggle(S.sexo, i); atualizar(); }});
   $('#notaEnv').innerHTML = `No contexto atual há <b>${fInt(ee.univ)}</b> registros de pessoas em <b>${fInt(ee.nacc)}</b> acidentes, frente a <b>${fInt(kpis(contexto('env')).pes)}</b> pessoas informadas na base de acidentes. ` +
@@ -1040,8 +1040,8 @@ function textosRelatorio() {
   const ev = AGG.veic; if (ev && ev.nacc) { const o = ordenar(ev.cnt, CAT.veic).filter(r => r[1]).slice(0, 3);
     T.veic = `Considerando acidentes distintos, os tipos de veículo mais presentes são ${lista(o.map(r => `<b>${esc(r[0])}</b> (em ${fInt(r[1])} acidentes; ${pctDe(r[1], ev.nacc)})`))}. Um mesmo acidente entra em mais de um tipo quando envolve veículos diferentes, por isso os percentuais não somam 100%.`; } else T.veic = 'Sem dados.';
   const ee = AGG.env; c = ee && cat(ee.cnt, CAT.env); T.env = c ? `Entre os ${fInt(ee.univ)} registros distintos de pessoas, predominam ${c.txt}.` : 'Sem dados.';
-  const ef = AGG.faixa; if (ef && ef.univ) { const ni = ef.cnt[ef.cnt.length - 1], val = ef.univ - ni, o = ordenar(ef.cnt.slice(0, -1), CAT.faixa.slice(0, -1));
-    T.faixa = `Entre os registros com idade válida (${fInt(val)}), a faixa mais frequente é <b>${o[0][0]} anos</b> (${fInt(o[0][1])}; ${pctDe(o[0][1], val)}), seguida por <b>${o[1][0]} anos</b> (${pctDe(o[1][1], val)}). ${fInt(ni)} registros (${pctDe(ni, ef.univ)}) não têm idade informada ou válida.`; } else T.faixa = 'Sem dados.';
+  const ef = AGG.faixa; if (ef && ef.univ) { const ni = ef.cnt[ef.cnt.length - 1], z0 = ef.cnt[0], val = ef.univ - ni - z0, o = ordenar(ef.cnt.slice(1, -1), CAT.faixa.slice(1, -1));
+    T.faixa = `Entre os registros com idade de 1 a 110 anos (${fInt(val)}), a faixa mais frequente é <b>${o[0][0]} anos</b> (${fInt(o[0][1])}; ${pctDe(o[0][1], val)}), seguida por <b>${o[1][0]} anos</b> (${pctDe(o[1][1], val)}). ${fInt(z0)} registros (${pctDe(z0, ef.univ)}) têm idade 0, em geral por falta de preenchimento na origem, e ${fInt(ni)} (${pctDe(ni, ef.univ)}) têm idade inválida ou inconsistente.`; } else T.faixa = 'Sem dados.';
   const es = AGG.sexo; c = es && cat(es.cnt, CAT.sexo); T.sexo = c ? `Por sexo, os registros de pessoas se dividem em ${c.txt}.` : 'Sem dados.';
   return T;
 }
@@ -1079,7 +1079,7 @@ function montarRelatorio() {
   <p class="rel-nota">${$('#notaEnv').innerHTML}</p>
   ${sec('Acidentes por tipo de veículo', 'Acidentes distintos com ao menos um veículo do tipo.', svgs.cVeic, T.veic)}
   ${sec('Envolvidos por tipo de envolvimento', 'Registros distintos de pessoas.', svgs.cEnv, T.env)}
-  ${sec('Envolvidos por faixa etária', 'Idades ausentes, acima de 110 anos ou inconsistentes ficam em “Não informada”.', svgs.cFaixa, T.faixa)}
+  ${sec('Envolvidos por faixa etária', 'A coluna “0” reúne os registros com idade 0, em geral não preenchida na origem. Idades acima de 110 anos ou inconsistentes ficam em “Não informada”.', svgs.cFaixa, T.faixa)}
   ${sec('Envolvidos por sexo', 'Participação percentual dos registros distintos de pessoas.', svgs.cSexo, T.sexo)}
   <section class="rel-sec rel-met"><h3>Notas metodológicas</h3>
     <p>Cada gráfico considera todos os filtros ativos, exceto a seleção feita nele mesmo (filtragem cruzada), assim como no painel. TAC PNCT = 10<sup>6</sup> / (365 × VMDA PNCT × extensão do trecho); TSAC PNCT = TAC PNCT × peso UPS (13 com morte; 6 atropelamento com feridos; 4 com feridos; 1 sem vítimas). Os cartões mostram a média aritmética dos valores por acidente. Os registros de pessoas são perfis distintos por acidente (envolvimento × idade × sexo) e não correspondem exatamente ao número de pessoas.</p></section>`;

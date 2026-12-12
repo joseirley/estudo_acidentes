@@ -26,7 +26,7 @@ Ponto de atenção na categoria “Outros” de `veiculo.csv`: ela inclui aciden
 
 Na base unificada, a mesma combinação de envolvimento, idade e sexo se repetia quando aparecia em tipos de veículo diferentes do mesmo acidente. Nos tipos de veículo, 1.884 acidentes passaram a contar em Motocicleta e 2.064 deixaram de contar em Outros. Acidentes, TAC, TSAC e severidade não mudaram.
 
-Faixa etária: idade > 110, idade 0 de condutor/testemunha/cavaleiro ou de quem não tem sexo informado, e condutor com menos de 10 anos vão para “Não informada”. Idade 0 de passageiro ou pedestre com sexo informado é válida (menos de 1 ano). Sexo “Não Informado” e “Ignorado” foram agrupados em “Não informado”.
+Faixa etária: a idade 0 tem coluna própria (“0”), com todos os registros em que o campo vale 0. Na origem ela é sobretudo idade não preenchida e também inclui crianças de menos de 1 ano. Idade > 110 e condutor de 1 a 9 anos vão para “Não informada”. Sexo “Não Informado” e “Ignorado” foram agrupados em “Não informado”.
 
 ## Testes sobre as bases
 
@@ -48,7 +48,7 @@ Faixa etária: idade > 110, idade 0 de condutor/testemunha/cavaleiro ou de quem 
 | ✅ | 226 acidentes têm UF da PRF diferente da UF do município associado (perto de divisas); o painel usa a UF do município (cd_mun) e, sem cd_mun, a UF da PRF |
 | ✅ | Severidade: soma das categorias = 1.212.189; campo pessoas = 1.173.898. Em 24.448 acidentes da origem a soma das categorias difere de pessoas (inconsistência da base PRF, mantida como está) |
 | ✅ | Mês, tipo de pista, fase do dia e dia da semana somam exatamente o total de acidentes (457.354); não há categoria nula nesses campos |
-| ✅ | Envolvimento, faixa etária e sexo somam o universo de registros de pessoas (1.074.503); faixa “Não informada” = 79.332 |
+| ✅ | Envolvimento, faixa etária e sexo somam o universo de registros de pessoas (1.074.503); idade “0” = 91.836 e “Não informada” = 889 |
 | ✅ | Tipo de veículo soma o universo de pares acidente × tipo (677.786); 457.271 acidentes têm registros e 83 não têm registro nas bases de veículos e pessoas |
 | ✅ | Severidade soma 1.212.189 pessoas classificadas (= soma das cinco colunas de severidade) |
 
