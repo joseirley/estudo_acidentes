@@ -4,6 +4,8 @@ const $ = s => document.querySelector(s);
 const NF = new Intl.NumberFormat('pt-BR');
 const fInt = v => (v == null || Number.isNaN(v)) ? '–' : NF.format(Math.round(v));
 const fDec = (v, c = 2) => (v == null || Number.isNaN(v)) ? '–' : v.toLocaleString('pt-BR', {minimumFractionDigits: c, maximumFractionDigits: c});
+/* somas de TAC/TSAC: 4 casas quando o valor é pequeno, 2 nos demais */
+const fSoma = v => fDec(v, v != null && Math.abs(v) < 1 ? 4 : 2);
 const fPct = v => (Number.isFinite(v) ? v : 0).toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + '%';
 const fAuto = v => Math.abs(v) >= 100 ? fInt(v) : fDec(v, Math.abs(v) >= 10 ? 1 : 2);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -564,7 +566,7 @@ function filtrarSNV() {
 }
 
 function tipMunHtml(i) { const r = G.info && G.info.get(i); if (!r) return '';
-  return `<b>${esc(MUN_NOME[i])}</b> – ${MUN_UF[i]} <span style="color:var(--txt2)">(cd_mun ${MUN_COD[i]})</span><br>Acidentes: <b>${fInt(r.tot)}</b> (${fPct(G.totCtx ? r.tot / G.totCtx * 100 : 0)} do contexto)<br>Média TAC PNCT: ${fDec(r.tac / r.tot, 4)}<br>Média TSAC PNCT: ${fDec(r.tsac / r.tot, 4)}<br>Pessoas: ${fInt(r.pes)} · Mortos: ${fInt(r.mor)}`; }
+  return `<b>${esc(MUN_NOME[i])}</b> – ${MUN_UF[i]} <span style="color:var(--txt2)">(cd_mun ${MUN_COD[i]})</span><br>Acidentes: <b>${fInt(r.tot)}</b> (${fPct(G.totCtx ? r.tot / G.totCtx * 100 : 0)} do contexto)<br>Soma TAC PNCT: ${fSoma(r.tac)}<br>Soma TSAC PNCT: ${fSoma(r.tsac)}<br>Pessoas: ${fInt(r.pes)} · Mortos: ${fInt(r.mor)}`; }
 function tipMun(i, e) { const h = tipMunHtml(i); if (h) tipShow(h, e); }
 function estiloLeaflet(i) {
   const ly = G.lyr[i], r = G.info && G.info.get(i);
@@ -792,8 +794,8 @@ function atualizar(origem) {
   const ix = contexto(), k = kpis(ix);
   Object.assign(AGG, {kpis: k});
   $('#kTot').textContent = fInt(k.total); $('#kTotS').textContent = fInt(k.pes) + ' pessoas envolvidas · ' + fInt(k.nvp) + ' registros de pessoas';
-  $('#kTac').textContent = fDec(k.mtac, 4); $('#kTacS').textContent = 'média de ' + fInt(k.total) + ' acidentes · soma ' + fDec(k.tac);
-  $('#kTsac').textContent = fDec(k.mtsac, 4); $('#kTsacS').textContent = 'média de ' + fInt(k.total) + ' acidentes · soma ' + fDec(k.tsac);
+  $('#kTac').textContent = fSoma(k.tac); $('#kTacS').textContent = 'soma de ' + fInt(k.total) + ' acidentes';
+  $('#kTsac').textContent = fSoma(k.tsac); $('#kTsacS').textContent = 'soma de ' + fInt(k.total) + ' acidentes';
 
   // temporal: mês do ano ou série mensal (ignora as próprias seleções de mês)
   const ixT = contexto('meses,anomes');
@@ -814,7 +816,8 @@ function atualizar(origem) {
     rotCat = c => ((y0 + c) % 12) % passo === 0 ? (passo >= 12 ? String(ANO0 + Math.floor((y0 + c) / 12)) : cats[c]) : '';
     $('#subMes').textContent = 'Série mensal dos anos selecionados. Clique em um mês para filtrar.';
   }
-  tac = tac.map((v, k2) => cnt[k2] ? v / cnt[k2] : null); tsac = tsac.map((v, k2) => cnt[k2] ? v / cnt[k2] : null);
+  // soma do período; sem acidentes (ou mês ainda sem dados) fica vazio
+  tac = tac.map((v, k2) => cnt[k2] ? v : null); tsac = tsac.map((v, k2) => cnt[k2] ? v : null);
   const totT = cnt.reduce((a, b) => a + (b || 0), 0);
   Object.assign(AGG, {mes: cnt, tacMes: tac, tsacMes: tsac});
   const mm = porMes(ixT), anoSel = [...S.anos][0], ultMes = anoSel === ANO0 + Math.floor(YM_MAX / 12) ? YM_MAX % 12 : 11;
@@ -834,11 +837,12 @@ function atualizar(origem) {
   $('#subBR').textContent = `Top ${topBR} BRs por nº de ${crit[1]} no contexto filtrado. Clique em uma barra para filtrar a rodovia.`;
   barras($('#cBR'), {cats: top.map(r => brTxt(r.br)), series: [{name: crit[1], color: critBR === 'mor' ? COR.escuro : critBR === 'fer' ? COR.lar : COR.roxo, values: top.map(r => r[crit[0]])}],
     selCats: new Set(top.map((r, i) => S.brs.has(r.br) ? i : -1).filter(i => i >= 0)), fmtY: v => fInt(v), rotulos: v => fInt(v), total: totCrit,
-    fmtTip: i => { const r = top[i]; return `<b>${brTxt(r.br)}</b> · ${i + 1}º lugar<br>Acidentes: ${fInt(r.acid)}<br>Feridos (leves + graves): ${fInt(r.fer)}<br>Mortos: ${fInt(r.mor)}<br>Média TSAC PNCT: ${fDec(r.tsac / r.acid, 4)}<br>${fPct(totCrit ? r[crit[0]] / totCrit * 100 : 0)} do total de ${crit[1]} nas BRs`; },
+    fmtTip: i => { const r = top[i]; return `<b>${brTxt(r.br)}</b> · ${i + 1}º lugar<br>Acidentes: ${fInt(r.acid)}<br>Feridos (leves + graves): ${fInt(r.fer)}<br>Mortos: ${fInt(r.mor)}<br>Soma TSAC PNCT: ${fSoma(r.tsac)}<br>${fPct(totCrit ? r[crit[0]] / totCrit * 100 : 0)} do total de ${crit[1]} nas BRs`; },
     onCat: i => { toggle(S.brs, top[i].br); atualizar(); }});
-  legenda($('#legInd'), [{name: 'Média do TAC PNCT', color: COR.roxo}, {name: 'Média do TSAC PNCT', color: COR.lar}], null, null);
+  legenda($('#legInd'), [{name: 'Soma do TAC PNCT', color: COR.roxo}, {name: 'Soma do TSAC PNCT', color: COR.lar}], null, null);
+  const mxInd = Math.max(0, ...tac, ...tsac), casasInd = mxInd > 0 ? Math.min(4, Math.max(0, Math.ceil(-Math.log10(mxInd / 20)))) : 0;
   barras($('#cInd'), {cats, series: [{name: 'TAC', color: COR.roxo, values: tac}, {name: 'TSAC', color: COR.lar, values: tsac}], selCats: selT, rotCat,
-    fmtY: v => fDec(v, 3), fmtTip: (c, s, v) => `<b>${tipT(c)}</b><br>Média do TAC PNCT: ${fDec(tac[c], 4)}<br>Média do TSAC PNCT: ${fDec(tsac[c], 4)}<br>Média de ${fInt(cnt[c])} acidentes`, onCat: clickT});
+    fmtY: v => fDec(v, casasInd), fmtTip: (c, s, v) => `<b>${tipT(c)}</b><br>Soma do TAC PNCT: ${fSoma(tac[c])}<br>Soma do TSAC PNCT: ${fSoma(tsac[c])}<br>Soma de ${fInt(cnt[c])} acidentes`, onCat: clickT});
 
   // tipo de pista
   const pv = porCat(contexto('pista'), 'pista', CAT.pista.length), tp = pv.reduce((a, b) => a + b, 0);
@@ -1001,7 +1005,7 @@ function textosRelatorio() {
   const ultMes = ano === ANO0 + Math.floor(YM_MAX / 12) ? YM_MAX % 12 : 11;
   // KPIs
   T.kpis = `No contexto filtrado foram registrados <b>${fInt(k.total)}</b> acidentes, com <b>${fInt(k.pes)}</b> pessoas envolvidas. ` +
-    `A média do TAC PNCT é <b>${fDec(k.mtac, 4)}</b> e a média do TSAC PNCT é <b>${fDec(k.mtsac, 4)}</b>. ` +
+    `A soma do TAC PNCT é <b>${fSoma(k.tac)}</b> e a soma do TSAC PNCT é <b>${fSoma(k.tsac)}</b>. ` +
     `Como o TSAC pondera cada acidente pela gravidade (peso UPS), a razão TSAC/TAC de <b>${fDec(k.mtac ? k.mtsac / k.mtac : NaN, 2)}</b> indica o peso médio de severidade dos acidentes do recorte.`;
   // mapa
   const ms = [...(G.info || new Map())].sort((a, b) => b[1].tot - a[1].tot), totMap = G.totCtx || 0;
@@ -1026,7 +1030,7 @@ function textosRelatorio() {
   // indicadores
   const tac = AGG.tacMes || [], tsac = AGG.tsacMes || [], vi = idx.filter(c => tac[c] != null);
   if (vi.length) { const a = vi.reduce((p, c) => tsac[c] > tsac[p] ? c : p, vi[0]), b = vi.reduce((p, c) => tsac[c] < tsac[p] ? c : p, vi[0]), at = vi.reduce((p, c) => tac[c] > tac[p] ? c : p, vi[0]);
-    T.ind = `A média mensal do TAC PNCT foi mais alta em <b>${MESES_N[at]}</b> (${fDec(tac[at], 4)}). A média do TSAC PNCT, que incorpora a gravidade, atingiu o máximo em <b>${MESES_N[a]}</b> (${fDec(tsac[a], 4)}) e o mínimo em <b>${MESES_N[b]}</b> (${fDec(tsac[b], 4)}).`;
+    T.ind = `A soma mensal do TAC PNCT foi mais alta em <b>${MESES_N[at]}</b> (${fSoma(tac[at])}). A soma do TSAC PNCT, que incorpora a gravidade, atingiu o máximo em <b>${MESES_N[a]}</b> (${fSoma(tsac[a])}) e o mínimo em <b>${MESES_N[b]}</b> (${fSoma(tsac[b])}).`;
   } else T.ind = 'Sem dados para os indicadores no contexto filtrado.';
   // categorias
   const cat = (vals, nomes, uni, n = 3) => { const t = vals.reduce((a, b) => a + b, 0); if (!t) return null; const o = ordenar(vals, nomes).filter(r => r[1]);
@@ -1065,12 +1069,12 @@ function montarRelatorio() {
     ${filtros.length === 1 ? '<div class="rel-sub">Nenhum outro filtro ou seleção ativo: todos os acidentes do ano.</div>' : ''}
   </section>
   <section class="rel-sec"><h3>Indicadores gerais</h3>
-    <div class="rel-kpis"><div><span>Total de acidentes</span><b>${fInt(k.total)}</b></div><div><span>Média do TAC PNCT</span><b>${fDec(k.mtac, 4)}</b></div><div><span>Média do TSAC PNCT</span><b>${fDec(k.mtsac, 4)}</b></div></div>
+    <div class="rel-kpis"><div><span>Total de acidentes</span><b>${fInt(k.total)}</b></div><div><span>Soma do TAC PNCT</span><b>${fSoma(k.tac)}</b></div><div><span>Soma do TSAC PNCT</span><b>${fSoma(k.tsac)}</b></div></div>
     <p>${T.kpis}</p></section>
   ${sec('Distribuição territorial dos acidentes', 'Acidentes por município (associação por cd_mun).', mapaRelatorio(W, 470), T.mapa)}
   ${sec('Acidentes por mês, com feridos e mortos', 'Ano ' + ano + '. Barras: acidentes (eixo esquerdo); linhas: feridos e mortos (eixo direito, pessoas).', leg([['Acidentes', COR.roxo], ['Feridos leves + graves', COR.lar], ['Mortos', '#1A1A1A']]) + svgs.cMes, T.mes)}
   ${sec('Rodovias mais perigosas', `Top ${topBR} BRs por nº de ${crit}. BRs não informadas (BR 0) ficam fora do ranking.`, svgs.cBR, T.br)}
-  ${sec('TAC e TSAC PNCT por mês', 'Média mensal dos indicadores dos acidentes filtrados.', leg([['Média do TAC PNCT', COR.roxo], ['Média do TSAC PNCT', COR.lar]]) + svgs.cInd, T.ind)}
+  ${sec('TAC e TSAC PNCT por mês', 'Soma mensal dos indicadores dos acidentes filtrados.', leg([['Soma do TAC PNCT', COR.roxo], ['Soma do TSAC PNCT', COR.lar]]) + svgs.cInd, T.ind)}
   ${sec('Acidentes por tipo de pista', '', svgs.cPista, T.pista)}
   ${sec('Acidentes por fase do dia', '', svgs.cFase, T.fase)}
   ${sec('Acidentes por dia da semana', '', svgs.cDia, T.dia)}
@@ -1082,7 +1086,7 @@ function montarRelatorio() {
   ${sec('Envolvidos por faixa etária', 'A coluna “0” reúne os registros com idade 0, em geral não preenchida na origem. Idades acima de 110 anos ou inconsistentes ficam em “Não informada”.', svgs.cFaixa, T.faixa)}
   ${sec('Envolvidos por sexo', 'Participação percentual dos registros distintos de pessoas.', svgs.cSexo, T.sexo)}
   <section class="rel-sec rel-met"><h3>Notas metodológicas</h3>
-    <p>Cada gráfico considera todos os filtros ativos, exceto a seleção feita nele mesmo (filtragem cruzada), assim como no painel. TAC PNCT = 10<sup>6</sup> / (365 × VMDA PNCT × extensão do trecho); TSAC PNCT = TAC PNCT × peso UPS (13 com morte; 6 atropelamento com feridos; 4 com feridos; 1 sem vítimas). Os cartões mostram a média aritmética dos valores por acidente. Os registros de pessoas são perfis distintos por acidente (envolvimento × idade × sexo) e não correspondem exatamente ao número de pessoas.</p></section>`;
+    <p>Cada gráfico considera todos os filtros ativos, exceto a seleção feita nele mesmo (filtragem cruzada), assim como no painel. TAC PNCT = 10<sup>6</sup> / (365 × VMDA PNCT × extensão do trecho); TSAC PNCT = TAC PNCT × peso UPS (13 com morte; 6 atropelamento com feridos; 4 com feridos; 1 sem vítimas). Os cartões e o gráfico mensal mostram a soma dos valores dos acidentes. Os registros de pessoas são perfis distintos por acidente (envolvimento × idade × sexo) e não correspondem exatamente ao número de pessoas.</p></section>`;
   return html;
 }
 

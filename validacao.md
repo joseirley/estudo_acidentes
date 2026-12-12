@@ -8,7 +8,7 @@ Validação: `python build/validar.py` (testes sobre as bases + valores esperado
 
 | Base | Unidade | Como o painel conta |
 |---|---|---|
-| `acidentes_tac_tsac.csv` | 1 linha = 1 acidente (`id` único, 457.354) | Total de acidentes = ids distintos; TAC e TSAC PNCT = média dos valores por acidente; severidade = soma de ilesos, feridos leves, feridos graves, mortos e ignorados |
+| `acidentes_tac_tsac.csv` | 1 linha = 1 acidente (`id` único, 457.354) | Total de acidentes = ids distintos; TAC e TSAC PNCT = soma dos valores por acidente; severidade = soma de ilesos, feridos leves, feridos graves, mortos e ignorados |
 | `veiculo.csv` | 1 linha = 1 par **acidente × tipo de veículo** (`id` × tipo_veiculo, `total` sempre 1) | Tipo de veículo = nº de acidentes distintos com o tipo. A base não informa quantos veículos do mesmo tipo havia no acidente |
 | `pessoa.csv` | 1 linha = 1 **perfil distinto de pessoa** no acidente (`id` × tipo_envolvido × idade × sexo, `total` sempre 1) | Envolvimento, faixa etária e sexo = nº de registros. Pessoas com perfil idêntico no mesmo acidente contam uma vez |
 | `acidentes_mun.geojson` | 1 feição = 1 município (`cd_mun`) | Mapa coroplético por `cd_mun`, sem join de atributos |
@@ -54,16 +54,16 @@ Faixa etária: a idade 0 tem coluna própria (“0”), com todos os registros e
 
 ## Painel × recálculo independente (pandas)
 
-Versão com ano de seleção única e TAC/TSAC como média. Cada cenário foi aplicado no painel aberto no navegador e comparado com o recálculo em pandas feito diretamente dos CSVs: total de acidentes, médias de TAC/TSAC, pessoas, acidentes por mês, feridos (leves + graves) e mortos por mês, ranking completo de rodovias (acidentes, feridos e mortos por BR), médias mensais de TAC e TSAC, tipo de pista, fase do dia, dia da semana, severidade, tipo de veículo, envolvimento, faixa etária e sexo (com os respectivos universos). Tolerância: contagens exatas; médias com erro relativo ≤ 1e-9.
+Versão com ano de seleção única e TAC/TSAC como soma. Cada cenário foi aplicado no painel aberto no navegador e comparado com o recálculo em pandas feito diretamente dos CSVs: total de acidentes, somas de TAC/TSAC, pessoas, acidentes por mês, feridos (leves + graves) e mortos por mês, ranking completo de rodovias (acidentes, feridos e mortos por BR), somas mensais de TAC e TSAC, tipo de pista, fase do dia, dia da semana, severidade, tipo de veículo, envolvimento, faixa etária e sexo (com os respectivos universos). Tolerância: contagens exatas; somas com erro relativo ≤ 1e-9.
 
-| Cenário | Acidentes | Média TAC PNCT | Média TSAC PNCT | Resultado |
+| Cenário | Acidentes | Soma TAC PNCT | Soma TSAC PNCT | Resultado |
 |---|---:|---:|---:|---|
-| Padrão (ano 2026) | 45.701 | 0,0329 | 0,1405 | ✅ idêntico |
-| 2024 + UF MG | 6.809 | 0,0272 | 0,1181 | ✅ idêntico |
-| 2023 + BR-381 + VMDA 5.000–50.000 | 2.074 | 0,0085 | 0,0354 | ✅ idêntico |
-| 2025 + Belo Horizonte e Betim + plena noite + sábado/domingo | 45 | 0,0246 | 0,0871 | ✅ idêntico |
-| 2022 + sexo feminino + pedestre (na mesma pessoa) | 557 | 0,0513 | 0,3516 | ✅ idêntico |
-| 2019 + motocicleta + pessoa de 18 a 24 anos + SC e PR + com mortos | 63 | 0,0276 | 0,3594 | ✅ idêntico |
-| 2018 + pista dupla + jan e dez + BR-101 e BR-116 | 1.722 | 0,0201 | 0,0716 | ✅ idêntico |
+| Padrão (ano 2026) | 45.701 | 1.502,71 | 6.421,22 | ✅ idêntico |
+| 2024 + UF MG | 6.809 | 185,45 | 804,04 | ✅ idêntico |
+| 2023 + BR-381 + VMDA 5.000–50.000 | 2.074 | 17,63 | 73,36 | ✅ idêntico |
+| 2025 + Belo Horizonte e Betim + plena noite + sábado/domingo | 45 | 1,11 | 3,92 | ✅ idêntico |
+| 2022 + sexo feminino + pedestre (na mesma pessoa) | 557 | 28,58 | 195,83 | ✅ idêntico |
+| 2019 + motocicleta + pessoa de 18 a 24 anos + SC e PR + com mortos | 63 | 1,74 | 22,64 | ✅ idêntico |
+| 2018 + pista dupla + jan e dez + BR-101 e BR-116 | 1.722 | 34,67 | 123,29 | ✅ idêntico |
 
 Filtros interdependentes: com UF = MG, a lista de municípios mostra apenas municípios de MG (211) e a de BRs, 18.

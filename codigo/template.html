@@ -157,7 +157,7 @@ body.fs-on::after{content:"";position:fixed;inset:0;background:rgba(26,26,26,.45
         <dt>Horizonte temporal de análise</dt>
         <dd>De 2018 a 2026. Em 2026, há dados de janeiro a outubro.</dd>
         <dt>Base de dados</dt>
-        <dd>Disponível na seção de dados abertos do portal da PRF na internet. A base de acidentes tem um registro por acidente (identificador <code>id</code>), totalizando __N_ACID__ acidentes. O total de acidentes do painel é sempre a contagem de identificadores únicos, e as médias de TAC e TSAC PNCT são calculadas diretamente sobre essa base, sem duplicações.</dd>
+        <dd>Disponível na seção de dados abertos do portal da PRF na internet. A base de acidentes tem um registro por acidente (identificador <code>id</code>), totalizando __N_ACID__ acidentes. O total de acidentes do painel é sempre a contagem de identificadores únicos, e as somas de TAC e TSAC PNCT são calculadas diretamente sobre essa base, sem duplicações.</dd>
         <dt>Envolvidos (pessoas e veículos)</dt>
         <dd>São duas bases, ligadas aos acidentes pelo campo <code>id</code>. A de <b>veículos</b> traz os tipos de veículo distintos de cada acidente. A de <b>pessoas</b> traz as combinações <b>distintas</b> de tipo de envolvimento, idade e sexo: duas pessoas com as mesmas características no mesmo acidente aparecem como um único registro. São __N_REG__ registros de pessoas, frente a __N_PES__ pessoas informadas na base de acidentes. Os gráficos de tipo de envolvimento, faixa etária e sexo contam esses registros; o gráfico de tipo de veículo conta acidentes distintos com cada tipo de veículo; e o gráfico de severidade usa as contagens de pessoas da própria base de acidentes. Nenhum desses gráficos multiplica acidentes ou pessoas pelo relacionamento entre as tabelas.</dd>
         <dt>Faixa etária</dt>
@@ -177,7 +177,7 @@ body.fs-on::after{content:"";position:fixed;inset:0;background:rgba(26,26,26,.45
         </div>
         <div class="ind">
           <h3>Taxa de acidentes (TAC PNCT)</h3>
-          <p>Indicador que neutraliza a influência do volume de tráfego de uma via no total de acidentes na mesma, pois locais com volumes elevados tendem a apresentar maior número de acidentes. Cada acidente recebe o valor da taxa do seu trecho PNCT; o painel apresenta a média desses valores.</p>
+          <p>Indicador que neutraliza a influência do volume de tráfego de uma via no total de acidentes na mesma, pois locais com volumes elevados tendem a apresentar maior número de acidentes. Cada acidente recebe o valor da taxa do seu trecho PNCT; o painel apresenta a soma desses valores.</p>
           <div class="formula">TAC = <span class="frac"><span>10<sup>6</sup></span><span>365 × VMDA<sub>PNCT</sub> × extensão<sub>PNCT</sub></span></span></div>
           <pre>tac_pnct = 10^6 / (365 * vmda_pnct_total * vl_extensao_pnct)</pre>
         </div>
@@ -189,7 +189,7 @@ body.fs-on::after{content:"";position:fixed;inset:0;background:rgba(26,26,26,.45
         </div>
       </div>
       <div class="legenda-form">
-        <div><b>VMDA<sub>PNCT</sub></b>: volume médio diário anual de veículos no trecho de referência do PNCT (vmda_pnct_total). <b>Extensão<sub>PNCT</sub></b>: comprimento do trecho, em km (vl_extensao_pnct). <b>365</b>: dias do ano. <b>10<sup>6</sup></b>: expressa o resultado em acidentes por milhão de veículos × km. Os cartões do painel mostram a <b>média</b> de TAC e TSAC PNCT dos acidentes filtrados.</div>
+        <div><b>VMDA<sub>PNCT</sub></b>: volume médio diário anual de veículos no trecho de referência do PNCT (vmda_pnct_total). <b>Extensão<sub>PNCT</sub></b>: comprimento do trecho, em km (vl_extensao_pnct). <b>365</b>: dias do ano. <b>10<sup>6</sup></b>: expressa o resultado em acidentes por milhão de veículos × km. Os cartões do painel mostram a <b>soma</b> de TAC e TSAC PNCT dos acidentes filtrados.</div>
         <table class="ups">
           <thead><tr><th>Situação do acidente</th><th>Peso UPS</th></tr></thead>
           <tbody>
@@ -228,8 +228,8 @@ body.fs-on::after{content:"";position:fixed;inset:0;background:rgba(26,26,26,.45
 
   <div class="kpis">
     <div class="card"><div class="kpi-t"><div class="kpi-l">Total de acidentes <span class="info" data-tip="Quantidade de acidentes únicos (identificadores id distintos) que atendem aos filtros ativos.">ⓘ</span></div><div class="kpi-s" id="kTotS"></div></div><div class="kpi-v" id="kTot">–</div></div>
-    <div class="card"><div class="kpi-t"><div class="kpi-l">Média do TAC PNCT <span class="info" data-tip="Média aritmética do campo tac_pnct dos acidentes filtrados, em que cada acidente vale 10^6 / (365 × VMDA PNCT × extensão PNCT) do seu trecho.">ⓘ</span></div><div class="kpi-s" id="kTacS"></div></div><div class="kpi-v" id="kTac">–</div></div>
-    <div class="card lar"><div class="kpi-t"><div class="kpi-l">Média do TSAC PNCT <span class="info" data-tip="Média aritmética do campo tsac_pnct dos acidentes filtrados: TAC PNCT ponderado pelo peso UPS (13 com morte; 6 atropelamento com feridos; 4 com feridos; 1 sem vítimas).">ⓘ</span></div><div class="kpi-s" id="kTsacS"></div></div><div class="kpi-v" id="kTsac">–</div></div>
+    <div class="card"><div class="kpi-t"><div class="kpi-l">Soma do TAC PNCT <span class="info" data-tip="Soma do campo tac_pnct dos acidentes filtrados, em que cada acidente vale 10^6 / (365 × VMDA PNCT × extensão PNCT) do seu trecho.">ⓘ</span></div><div class="kpi-s" id="kTacS"></div></div><div class="kpi-v" id="kTac">–</div></div>
+    <div class="card lar"><div class="kpi-t"><div class="kpi-l">Soma do TSAC PNCT <span class="info" data-tip="Soma do campo tsac_pnct dos acidentes filtrados: TAC PNCT ponderado pelo peso UPS (13 com morte; 6 atropelamento com feridos; 4 com feridos; 1 sem vítimas).">ⓘ</span></div><div class="kpi-s" id="kTsacS"></div></div><div class="kpi-v" id="kTsac">–</div></div>
   </div>
 
   <div class="row r3">
@@ -257,7 +257,7 @@ body.fs-on::after{content:"";position:fixed;inset:0;background:rgba(26,26,26,.45
 
   <div class="row">
     <div class="card">
-      <div class="cardhead"><div><div class="sec">TAC e TSAC PNCT por mês</div><div class="sub">Média mensal dos indicadores dos acidentes filtrados. Clique em um mês para filtrar.</div></div></div>
+      <div class="cardhead"><div><div class="sec">TAC e TSAC PNCT por mês</div><div class="sub">Soma mensal dos indicadores dos acidentes filtrados. Clique em um mês para filtrar.</div></div></div>
       <div class="legend" id="legInd"></div>
       <div class="chart" id="cInd"></div>
     </div>

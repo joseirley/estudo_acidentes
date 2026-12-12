@@ -112,8 +112,8 @@ def esperado(F):
            'pes': int(c['pessoas'].sum())}
     ct = contexto(F, ('meses', 'anomes'))
     out['mes'] = [int((ct['mes'] == k).sum()) for k in range(1, 13)]
-    out['tacMes'] = [float(ct.loc[ct['mes'] == k, 'tac_pnct'].mean()) if (ct['mes'] == k).any() else None for k in range(1, 13)]
-    out['tsacMes'] = [float(ct.loc[ct['mes'] == k, 'tsac_pnct'].mean()) if (ct['mes'] == k).any() else None for k in range(1, 13)]
+    out['tacMes'] = [float(ct.loc[ct['mes'] == k, 'tac_pnct'].sum()) if (ct['mes'] == k).any() else None for k in range(1, 13)]
+    out['tsacMes'] = [float(ct.loc[ct['mes'] == k, 'tsac_pnct'].sum()) if (ct['mes'] == k).any() else None for k in range(1, 13)]
     out['mtac'] = float(c['tac_pnct'].mean()); out['mtsac'] = float(c['tsac_pnct'].mean())
     out['ferMes'] = [int(ct.loc[ct['mes'] == k, ['feridos_leves', 'feridos_graves']].sum().sum()) for k in range(1, 13)]
     out['morMes'] = [int(ct.loc[ct['mes'] == k, 'mortos'].sum()) for k in range(1, 13)]
