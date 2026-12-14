@@ -273,6 +273,148 @@ html[data-tema=contraste] *:focus-visible{outline:3px solid #00E5FF;outline-offs
 body.fs-on::after{content:"";position:fixed;inset:0;background:rgba(26,26,26,.45);z-index:18990}
 @media (max-width:1100px){.filters{grid-template-columns:1fr 1fr}.row.rbr{grid-template-columns:1fr}}
 @media (max-width:640px){.filters{grid-template-columns:1fr}.kpi-v{font-size:1.35rem}.hdr .pilt{max-width:none}}
+/* ---------- guia de navegação (incorporado) */
+#pgGuia .seg{display:inline-flex;border:1px solid var(--borda);border-radius:8px;overflow:hidden;flex:none;vertical-align:middle}
+#pgGuia .seg button,#pgGuia .seg span{border:0;background:var(--campo);padding:4px 10px;font-size:.78rem;cursor:pointer;color:var(--txt2)}
+#pgGuia .seg .on{background:var(--roxo);color:var(--sobre)}
+#pgGuia .card{background:var(--card);border:1px solid var(--grade);border-radius:10px;box-shadow:0 1px 3px rgba(40,20,45,.06);padding:16px 20px;margin-bottom:14px}
+#pgGuia .eyebrow{font-size:.74rem;text-transform:uppercase;letter-spacing:.08em;color:var(--laranja);font-weight:700;margin-bottom:6px}
+#pgGuia h2{margin:0 0 10px;color:var(--roxo);font-size:1.35rem;line-height:1.25}
+#pgGuia h3{margin:18px 0 6px;color:var(--roxo);font-size:1rem}
+#pgGuia h3 .n{display:inline-flex;min-width:22px;height:22px;padding:0 7px;border-radius:11px;background:var(--laranja);color:#fff;font-size:.75rem;align-items:center;justify-content:center;margin-right:6px;vertical-align:1px}
+#pgGuia p,#pgGuia li,#pgGuia dd{line-height:1.6;font-size:.93rem}
+#pgGuia ul,#pgGuia ol{padding-left:20px;margin:6px 0}
+#pgGuia li{margin:2px 0}
+#pgGuia b{color:inherit}
+#pgGuia code{background:var(--chip);color:var(--roxo);padding:0 5px;border-radius:4px;font-size:.85em}
+#pgGuia .aviso{background:var(--aviso);border-left:4px solid var(--laranja);padding:10px 14px;border-radius:6px;margin:12px 0;font-size:.9rem;line-height:1.5}
+#pgGuia .dica{background:var(--suave);border:1px solid #EEE4F1;border-radius:8px;padding:10px 14px;font-size:.88rem;color:var(--txt2);line-height:1.55;margin:12px 0}
+#pgGuia .dica b{color:var(--roxo)}
+html[data-tema] #pgGuia .dica{border-color:var(--borda)}
+#pgGuia .g2{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+#pgGuia .g3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+#pgGuia table{border-collapse:collapse;width:100%;font-size:.86rem;margin:8px 0}
+#pgGuia th{background:#F4EFF5;color:var(--roxo);text-align:left;padding:7px 9px;font-weight:600;border-bottom:1px solid #E2D3E6}
+#pgGuia td{padding:7px 9px;border-bottom:1px solid #F0EEEA;vertical-align:top;line-height:1.45}
+html[data-tema] #pgGuia th{background:var(--suave);border-bottom-color:var(--borda)}
+html[data-tema] #pgGuia td{border-bottom-color:var(--grade)}
+#pgGuia td.c{text-align:center;font-weight:700;color:var(--roxo)}
+#pgGuia ol.passos{list-style:none;padding:0;counter-reset:p}
+#pgGuia ol.passos li{counter-increment:p;position:relative;padding-left:34px;margin:8px 0}
+#pgGuia ol.passos li::before{content:counter(p);position:absolute;left:0;top:1px;width:24px;height:24px;border-radius:50%;background:var(--roxo);color:var(--sobre);font-weight:700;font-size:.8rem;display:flex;align-items:center;justify-content:center}
+#pgGuia .ind{border:1px solid var(--grade);border-radius:8px;padding:14px}
+#pgGuia .ind h3{margin:0 0 4px}
+#pgGuia .ind .q{font-size:.8rem;color:var(--txt2);margin-bottom:6px}
+#pgGuia .formula{font-size:1rem;margin:10px 0;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:600}
+#pgGuia .frac{display:inline-flex;flex-direction:column;align-items:center;font-weight:500}
+#pgGuia .frac span:first-child{border-bottom:1.5px solid var(--preto);padding:0 6px 2px}
+#pgGuia .frac span:last-child{padding:2px 6px 0}
+#pgGuia .mock{position:relative;border:1px dashed #CDB9D3;border-radius:10px;padding:12px;background:var(--fundo);margin:10px 0 6px}
+html[data-tema] #pgGuia .mock{border-color:var(--borda)}
+#pgGuia .abas{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+#pgGuia .abas > span{padding:5px 12px;font-weight:600;color:var(--txt2);border-bottom:3px solid transparent;font-size:.88rem}
+#pgGuia .abas > span.on{color:var(--roxo);border-bottom-color:var(--roxo)}
+#pgGuia .abas .tema{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:.78rem;color:var(--txt2)}
+#pgGuia .mock-cap{font-size:.72rem;color:var(--txt2);margin:0 0 12px;font-style:italic}
+#pgGuia .pin{position:absolute;width:22px;height:22px;border-radius:50%;background:var(--laranja);color:#fff;font-size:.75rem;font-weight:700;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px #fff;z-index:3}
+#pgGuia .pin.i{position:static;display:inline-flex;box-shadow:none;margin-right:4px;vertical-align:-5px}
+#pgGuia .filters{display:grid;grid-template-columns:.75fr .75fr 1.45fr .8fr 1.7fr auto;gap:12px;align-items:end;background:var(--card);border:1px solid var(--grade);border-radius:10px;padding:11px 15px}
+#pgGuia .fl label{display:block;font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--txt2);font-weight:600;margin-bottom:5px}
+#pgGuia .fake{height:32px;border:1px solid var(--borda);border-radius:8px;background:var(--campo);padding:0 10px;display:flex;align-items:center;font-size:.85rem;justify-content:space-between;color:var(--preto)}
+#pgGuia .fake::after{content:"▾";color:var(--txt2)}
+#pgGuia .vmfake{display:flex;gap:6px;align-items:center;font-size:.78rem;color:var(--txt2)}
+#pgGuia .vmfake i{flex:1;height:24px;border:1px solid var(--borda);border-radius:6px;background:var(--campo);font-style:normal;display:flex;align-items:center;justify-content:flex-end;padding:0 6px;color:var(--preto)}
+#pgGuia .trilho{position:relative;height:16px;margin-top:4px}
+#pgGuia .trilho::before{content:"";position:absolute;left:0;right:0;top:6px;height:4px;border-radius:2px;background:#E7DAEB}
+#pgGuia .trilho s{position:absolute;top:0;width:15px;height:15px;border-radius:50%;background:var(--roxo);border:2px solid #fff;box-shadow:0 0 0 1px var(--roxo)}
+#pgGuia .btns{display:flex;flex-direction:column;gap:4px}
+#pgGuia .btn{height:28px;border:1px solid var(--roxo);color:var(--roxo);background:var(--campo);border-radius:8px;font-weight:600;padding:0 12px;white-space:nowrap;font-size:.78rem;display:inline-flex;align-items:center;justify-content:center}
+#pgGuia .btn.cta{background:var(--roxo);color:var(--sobre)}
+#pgGuia .chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 0}
+#pgGuia .chips .lbl{font-size:.76rem;color:var(--txt2)}
+#pgGuia .chip{font-size:.76rem;padding:3px 10px;border-radius:14px;background:var(--chip);color:var(--roxo);border:1px solid #E2D3E6}
+#pgGuia .chip b{margin-left:6px;font-weight:700}
+#pgGuia .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+#pgGuia .kpis .k{background:var(--card);border:1px solid var(--grade);border-radius:10px;display:flex;align-items:center;gap:16px;border-left:4px solid var(--roxo);padding:8px 16px}
+#pgGuia .kpis .k.lar{border-left-color:var(--laranja)}
+#pgGuia .kpi-l{font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;color:var(--txt2);font-weight:600}
+#pgGuia .kpi-l i{font-style:normal;color:var(--lilas);margin-left:4px}
+#pgGuia .kpi-s{font-size:.7rem;color:var(--txt2);margin-top:2px}
+#pgGuia .kpi-v{font-size:1.45rem;font-weight:700;color:var(--roxo);margin-left:auto}
+#pgGuia .cardmini{background:var(--card);border:1px solid var(--grade);border-radius:10px;padding:10px 14px;position:relative}
+#pgGuia .sec{font-weight:700;color:var(--roxo);font-size:.92rem}
+#pgGuia .sub{font-size:.74rem;color:var(--txt2);margin:1px 0 6px}
+#pgGuia .icob{position:absolute;top:8px;width:26px;height:26px;border:1px solid var(--borda);border-radius:6px;background:var(--campo);color:var(--roxo);display:flex;align-items:center;justify-content:center;font-size:14px}
+#pgGuia .barras{display:flex;align-items:flex-end;gap:8px;height:90px;padding:6px 4px 0;border-bottom:1px solid var(--grade)}
+#pgGuia .barras div{flex:1;background:var(--roxo);border-radius:3px 3px 0 0;opacity:.85}
+#pgGuia .barras div.sel{background:var(--laranja);opacity:1}
+#pgGuia .barras div.off{opacity:.3}
+#pgGuia .rot{display:flex;gap:8px;font-size:.66rem;color:var(--txt2);padding:3px 4px 0}
+#pgGuia .rot span{flex:1;text-align:center}
+#pgGuia .lyr{background:var(--card);border-radius:8px;box-shadow:0 2px 10px rgba(40,20,45,.22);padding:8px 12px 10px;font-size:.8rem;width:240px}
+#pgGuia .lyr .h{display:flex;justify-content:space-between;align-items:center;color:var(--roxo);font-size:.86rem}
+#pgGuia .lyr .t{background:var(--chip);color:var(--roxo);width:22px;height:22px;border-radius:5px;font-weight:700;display:flex;align-items:center;justify-content:center}
+#pgGuia .lyr .g{font-size:.66rem;text-transform:uppercase;letter-spacing:.07em;color:var(--laranja);font-weight:700;margin:9px 0 3px}
+#pgGuia .lyr .r{display:flex;align-items:center;gap:6px;margin:3px 0}
+#pgGuia .lyr .r.sub2{padding-left:18px;font-size:.76rem;color:var(--txt2)}
+#pgGuia .lyr .s{display:flex;align-items:center;gap:6px;padding-left:18px;margin:0 0 4px;font-size:.7rem;color:var(--txt2)}
+#pgGuia .lyr .s i{flex:1;height:4px;border-radius:2px;background:linear-gradient(90deg,var(--roxo) 0 80%,#E7DAEB 80%)}
+#pgGuia .rb,#pgGuia .cb{width:12px;height:12px;border:1.5px solid var(--roxo);display:inline-block;flex:none}
+#pgGuia .rb{border-radius:50%}
+#pgGuia .rb.on{background:radial-gradient(var(--roxo) 45%,transparent 50%)}
+#pgGuia .cb{border-radius:3px}
+#pgGuia .cb.on{background:var(--roxo)}
+#pgGuia .mapbox{position:relative;height:250px;border-radius:8px;border:1px solid var(--grade);overflow:hidden;background:#EEF0F2}
+#pgGuia .zoom{position:absolute;left:10px;top:10px;display:flex;flex-direction:column;gap:6px}
+#pgGuia .zoom div{background:#fff;border:2px solid rgba(0,0,0,.2);border-radius:4px;width:30px;font-weight:700;color:#333;text-align:center;line-height:26px}
+#pgGuia .zoom div span{display:block;border-bottom:1px solid #ccc}
+#pgGuia .zoom div span:last-child{border:0}
+#pgGuia .mleg{display:flex;flex-wrap:wrap;gap:10px;font-size:.74rem;color:var(--txt2);margin-top:8px;align-items:center}
+#pgGuia .mleg i{display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:4px;vertical-align:middle}
+#pgGuia .tbar{display:flex;gap:10px;align-items:end;flex-wrap:wrap}
+#pgGuia .tbar .fake{width:260px}
+#pgGuia .tbar .fake::after{content:""}
+#pgGuia .minitbl th,#pgGuia .minitbl td{font-size:.74rem;padding:4px 6px;white-space:nowrap}
+#pgGuia .minitbl tr.sel td{background:#F3E9F5}
+#pgGuia .foot{font-size:.75rem;color:var(--txt2);margin-top:16px}
+@media (max-width:900px){#pgGuia .g2,#pgGuia .g3,#pgGuia .kpis{grid-template-columns:1fr}
+#pgGuia .filters{grid-template-columns:1fr 1fr}}
+
+
+#pgGuia{--card:#fff;--borda:#DAD5DD;--campo:#fff;--suave:#FAF7FB;--sobre:#fff;--aviso:#FFF3EC}
+html[data-tema=escuro] #pgGuia{--card:#211D25;--borda:#4A4350;--campo:#2A252F;--suave:#2A242F;--sobre:#151217;--aviso:#2A242F}
+html[data-tema=contraste] #pgGuia{--card:#000;--borda:#FFFFFF;--campo:#000;--suave:#111;--sobre:#000;--aviso:#111}
+#pgGuia th{position:static;cursor:default;white-space:normal;user-select:auto}
+#pgGuia td{white-space:normal}
+#pgGuia .minitbl th,#pgGuia .minitbl td{white-space:nowrap}
+#pgGuia tbody tr,#pgGuia tr{cursor:default}#pgGuia tbody tr:hover{background:none}
+#pgGuia section.card{scroll-margin-top:56px}
+#pgGuia .gtopo{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+#pgGuia .gtopo h2{margin:0}
+#pgGuia .gacoes{display:flex;gap:8px;flex-wrap:wrap}
+#pgGuia .gacoes .btn{height:34px;font-size:.84rem;cursor:pointer}
+#pgGuia .gacoes .btn:hover{background:var(--roxo);color:var(--sobre)}
+#pgGuia .gsum{position:sticky;top:0;z-index:40;background:var(--fundo);display:flex;gap:2px;align-items:center;margin:0 0 10px;padding:6px 0 0;flex-wrap:wrap;border-bottom:1px solid var(--grade)}
+#pgGuia .gsum a{padding:5px 12px;font-weight:600;color:var(--txt2);border-bottom:3px solid transparent;text-decoration:none;font-size:.88rem}
+#pgGuia .gsum a.on,#pgGuia .gsum a:hover{color:var(--roxo);border-bottom-color:var(--roxo)}
+#pgGuia .gsum .gacoes{margin-left:auto;padding-bottom:4px}
+#pgGuia .gsum .gacoes .btn{height:28px;font-size:.76rem}
+#pgGuia .gfim{display:flex;justify-content:center;gap:10px;margin:6px 0 10px}
+.intro-side .guia-cta{margin-top:12px;padding-top:12px;border-top:1px solid var(--grade)}
+.intro-side .guia-cta p{margin:0 0 8px;font-size:.88rem;color:var(--txt2);line-height:1.5}
+.intro-side .guia-cta .btn{height:36px;width:100%}
+@media print{
+  @page{size:A4;margin:10mm}
+  body.guia-print{background:#fff}
+  body.guia-print > *:not(.wrap),body.guia-print .wrap > *:not(#pgGuia):not(.hdr){display:none!important}
+  body.guia-print #pgGuia{display:block!important}
+  body.guia-print #pgGuia .gsum,body.guia-print #pgGuia .gacoes,body.guia-print #pgGuia .gfim{display:none!important}
+  body.guia-print #pgGuia section.card{break-inside:auto;box-shadow:none}
+  body.guia-print #pgGuia .mock,body.guia-print #pgGuia .ind,body.guia-print #pgGuia table,body.guia-print #pgGuia h3{break-inside:avoid}
+  body.guia-print #pgGuia h2,body.guia-print #pgGuia h3,body.guia-print #pgGuia .eyebrow{break-after:avoid}
+  body.guia-print *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+
 </style>
 </head>
 <body>
@@ -289,7 +431,7 @@ body.fs-on::after{content:"";position:fixed;inset:0;background:rgba(26,26,26,.45
     </div>
     <div class="pilt"><b>PILT</b><span><em>Estudo desenvolvido pela</em>Plataforma de Infraestrutura em Logística de Transportes</span></div>
   </div>
-  <div class="nav"><button data-goto="pgIntro" class="on">Introdução</button><button data-goto="pgPainel">Painel</button>
+  <div class="nav"><button data-goto="pgIntro" class="on">Introdução</button><button data-goto="pgPainel">Painel</button><button data-goto="pgGuia">Guia de navegação</button>
     <div class="tema"><span>Tema:</span><div class="seg" id="segTema" role="group" aria-label="Tema de cores"><button data-v="claro" class="on" title="Tema claro (padrão)">Claro</button><button data-v="escuro" title="Tema escuro, mais confortável em ambientes com pouca luz">Escuro</button><button data-v="contraste" title="Alto contraste: fundo preto e cores intensas">Alto contraste</button></div></div></div>
   <div id="pgIntro" class="page">
     <div class="intro-grid">
@@ -317,6 +459,7 @@ body.fs-on::after{content:"";position:fixed;inset:0;background:rgba(26,26,26,.45
           <li>No mapa, alterne entre o fundo de ruas e o de satélite e passe o mouse sobre as rodovias do SNV para ver suas características.</li>
           <li>Exporte os acidentes filtrados para CSV ou Excel na tabela detalhada.</li>
         </ul>
+        <div class="guia-cta"><p>Quer um passo a passo detalhado, com imagens dos filtros, do mapa e dos gráficos e a explicação de TAc e TSAc?</p><button class="btn cta" type="button" data-goto="pgGuia">Abrir o guia de navegação →</button></div>
       </div>
     </div>
 
@@ -377,6 +520,359 @@ body.fs-on::after{content:"";position:fixed;inset:0;background:rgba(26,26,26,.45
     <div class="foot">Fonte: Polícia Rodoviária Federal – Portal de Dados Abertos · Tráfego: PNCT (DNIT) · Malha rodoviária: SNV 2024.01 (DNIT) · Malha municipal: IBGE. Estudo desenvolvido pela Plataforma de Infraestrutura em Logística de Transportes – PILT.</div>
   </div>
 
+
+  <div id="pgGuia" class="page">
+    <div class="card gtopo"><div><div class="eyebrow">Como usar · guia completo</div><h2>Guia de navegação do painel</h2><p style="margin:4px 0 0;color:var(--txt2);font-size:.88rem">Passo a passo, em linguagem simples, de cada parte do painel: filtros, indicadores TAc e TSAc, gráficos, mapa, tabela e exportações.</p></div><div class="gacoes"><button class="btn" type="button" data-goto="pgIntro">← Voltar à Introdução</button><button class="btn cta" type="button" data-goto="pgPainel">Ir para o painel →</button><button class="btn" type="button" data-guia-pdf>Exportar guia (PDF)</button></div></div>
+    <nav class="gsum" id="gSum"><a href="#abrir" class="on">1. Abrir</a><a href="#indicadores">2. TAc e TSAc</a><a href="#filtros">3. Filtros</a><a href="#graficos">4. Gráficos e tabela</a><a href="#mapa">5. Mapa</a><a href="#receitas">6. Receitas</a><a href="#cuidados">7. Cuidados</a><div class="gacoes"><button class="btn" type="button" data-goto="pgIntro">← Voltar à Introdução</button><button class="btn" type="button" data-goto="pgPainel">Ir para o painel →</button><button class="btn" type="button" data-guia-pdf>Exportar guia (PDF)</button></div></nav>
+  <!-- 1 -->
+  <section class="card" id="abrir">
+    <div class="eyebrow">1 · Primeiros passos</div>
+    <h2>Para que serve o painel e como abrir</h2>
+    <p>O painel mostra <b>onde, quando e como</b> acontecem os acidentes nas rodovias federais fiscalizadas pela PRF, de janeiro de 2018 a outubro de 2026. São <b>457.354 acidentes</b> em 26 UFs e 118 BRs, com mapa, gráficos, indicadores e uma tabela com cada acidente.</p>
+    <p>Só entram acidentes em trechos com tráfego de pelo menos <b>1.000 veículos por dia</b> (VMDA) e a até <b>500 metros</b> de um trecho rodoviário do PNCT/DNIT. Por isso os números podem ser menores que os totais brutos da PRF.</p>
+    <div class="g2">
+      <div>
+        <h3>Como abrir</h3>
+        <ol class="passos">
+          <li>Dê dois cliques no arquivo do painel (termina em <code>.html</code>). Ele abre no navegador: Chrome, Edge ou Firefox.</li>
+          <li>Espere a mensagem <b>“Carregando base de dados…”</b> sumir. Leva alguns segundos, porque o arquivo traz todos os dados dentro dele.</li>
+          <li>Esteja conectado à internet: o fundo do mapa (ruas e satélite) vem da internet.</li>
+          <li>O painel abre na aba <b>Introdução</b>. Para ir aos dados, clique em <b>Painel</b> ou em <b>Acessar o painel →</b>.</li>
+        </ol>
+      </div>
+      <div>
+        <h3>As abas do painel</h3>
+        <div class="mock" style="padding:8px 12px">
+          <div class="abas"><span class="on">Introdução</span><span>Painel</span><span>Guia de navegação</span><div class="tema"><span>Tema:</span><div class="seg"><span class="on">Claro</span><span>Escuro</span><span>Alto contraste</span></div></div></div>
+        </div>
+        <table>
+          <tr><th>Aba</th><th>O que tem</th></tr>
+          <tr><td><b>Introdução</b></td><td>Explicação do estudo, aviso sobre 2026, números gerais, conceitos e fórmulas. Use na primeira vez ou para tirar dúvidas.</td></tr>
+          <tr><td><b>Painel</b></td><td>Filtros, cartões de indicadores, mapa, gráficos, tabela e exportações. Use no dia a dia.</td></tr>
+          <tr><td><b>Guia de navegação</b></td><td>Este guia. Também abre pelo botão <b>Abrir o guia de navegação</b>, no quadro “Como usar” da Introdução.</td></tr>
+        </table>
+        <p style="font-size:.85rem;color:var(--txt2)">No canto direito, <b>Tema</b> troca entre Claro (padrão), Escuro (pouca luz) e Alto contraste (para quem enxerga com dificuldade). O painel lembra a escolha, e este guia segue o mesmo tema.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section class="card" id="indicadores">
+    <div class="eyebrow">2 · Conceitos</div>
+    <h2>Os três indicadores: NAc, TAc e TSAc</h2>
+    <p>O painel mede os acidentes de três jeitos: o primeiro <b>conta</b>, o segundo <b>compara trechos com tráfego diferente</b> e o terceiro também <b>leva em conta a gravidade</b>. No painel, TAc e TSAc aparecem escritos como <b>TAC PNCT</b> e <b>TSAC PNCT</b>.</p>
+    <div class="g3">
+      <div class="ind">
+        <h3>NAc · Total de acidentes</h3>
+        <div class="q">Quantos acidentes houve?</div>
+        <p>Contagem simples: cada acidente vale 1. Mostra onde está o <b>volume</b> de ocorrências, mas não diz se a via é mais perigosa.</p>
+        <div class="formula">NAc = nº de acidentes</div>
+      </div>
+      <div class="ind">
+        <h3>TAc · Soma do TAC PNCT</h3>
+        <div class="q">Onde há mais acidentes para o tráfego que passa?</div>
+        <p>Cada acidente recebe um valor que depende do trecho: quanto <b>mais tráfego e mais extensão</b>, <b>menor</b> o valor. Assim, um acidente num trecho pouco movimentado pesa mais que um numa via muito cheia.</p>
+        <div class="formula">TAc = <span class="frac"><span>10<sup>6</sup></span><span>365 × VMDA × extensão</span></span></div>
+      </div>
+      <div class="ind" style="border-left:4px solid var(--laranja)">
+        <h3>TSAc · Soma do TSAC PNCT</h3>
+        <div class="q">Onde há mais acidentes graves para o tráfego que passa?</div>
+        <p>É o TAc multiplicado por um <b>peso de gravidade</b> (UPS). Um acidente com morte vale 13 vezes um acidente só com danos materiais.</p>
+        <div class="formula">TSAc = TAc × UPS</div>
+      </div>
+    </div>
+    <div class="g2" style="margin-top:14px">
+      <div>
+        <h3>O que significa cada parte da fórmula</h3>
+        <ul>
+          <li><b>VMDA</b>: quantos veículos passam por dia, em média, no trecho de referência do PNCT/DNIT.</li>
+          <li><b>Extensão</b>: comprimento do trecho, em km.</li>
+          <li><b>365</b>: dias do ano. <b>10⁶</b>: deixa o resultado em acidentes por milhão de veículos × km.</li>
+        </ul>
+        <div class="dica"><b>Como ler no painel.</b> Os cartões mostram a <b>soma</b> do TAc e do TSAc dos acidentes filtrados. Comparar essas somas entre municípios, BRs ou meses mostra quem concentra mais risco em relação ao tráfego. Quando o TSAc cresce mais que o TAc, os acidentes daquele recorte tendem a ser mais graves.</div>
+      </div>
+      <div>
+        <h3>Pesos de gravidade (UPS)</h3>
+        <table>
+          <tr><th>Situação do acidente</th><th style="text-align:center">Peso UPS</th></tr>
+          <tr><td>Com pelo menos uma morte</td><td class="c">13</td></tr>
+          <tr><td>Atropelamento com feridos</td><td class="c">6</td></tr>
+          <tr><td>Com feridos</td><td class="c">4</td></tr>
+          <tr><td>Sem feridos e sem mortes (só danos)</td><td class="c">1</td></tr>
+        </table>
+        <div class="dica"><b>Exemplo.</b> Dois municípios com 100 acidentes cada. Se o município A tem TSAc bem maior, ele teve mais acidentes com mortos ou atropelamentos, ou acidentes em trechos com menos tráfego, ou as duas coisas.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 -->
+  <section class="card" id="filtros">
+    <div class="eyebrow">3 · Topo da aba Painel</div>
+    <h2>A barra de filtros</h2>
+    <p>A aba Painel é organizada de cima para baixo: <b>filtros → cartões de indicadores → mapa e gráficos → pessoas e veículos → tabela</b>. A barra de filtros fica presa no topo enquanto você rola a página. Quando houver mais conteúdo abaixo, aparece no canto inferior direito o botão <b>Mais informações abaixo ↓</b>.</p>
+    <div class="mock">
+      <div class="mock-cap">Réplica da barra de filtros do painel. Os números laranja correspondem à lista abaixo.</div>
+      <div class="filters" style="position:relative">
+        <span class="pin" style="left:6px;top:-10px">1</span><span class="pin" style="left:17%;top:-10px">2</span><span class="pin" style="left:32%;top:-10px">3</span><span class="pin" style="left:53%;top:-10px">4</span><span class="pin" style="left:68%;top:-10px">5</span><span class="pin" style="right:6px;top:-10px">6</span>
+        <div class="fl"><label>Ano</label><div class="fake">2025</div></div>
+        <div class="fl"><label>UF</label><div class="fake">MG</div></div>
+        <div class="fl"><label>Município</label><div class="fake">Todos da(s) UF(s)</div></div>
+        <div class="fl"><label>BR</label><div class="fake">Todas</div></div>
+        <div class="fl"><label>VMDA (veíc./dia): </label><div class="vmfake"><i>mínimo</i>a<i>máximo</i></div><div class="trilho"><s style="left:0"></s><s style="right:0"></s></div></div>
+        <div class="btns"><span class="btn">Limpar filtros</span><span class="btn">Limpar seleções dos gráficos e do mapa</span><span class="btn cta">Exportar relatório (PDF)</span></div>
+      </div>
+      <div class="chips" style="position:relative"><span class="pin i">7</span><span class="lbl">Filtros ativos:</span><span class="chip">Ano: 2025</span><span class="chip">UF: MG<b>×</b></span><span class="chip">Fase do dia: Plena noite<b>×</b></span></div>
+    </div>
+    <div class="g2">
+      <table>
+        <tr><th>#</th><th>Filtro</th><th>Como usar</th></tr>
+        <tr><td class="c">1</td><td><b>Ano</b></td><td>Escolha um ano na lista. Um ano por vez; 2026 aparece como “(até out)”.</td></tr>
+        <tr><td class="c">2</td><td><b>UF</b></td><td>Clique e marque uma ou mais UFs. Tem pesquisa e os atalhos “Selecionar visíveis” e “Limpar”.</td></tr>
+        <tr><td class="c">3</td><td><b>Município</b></td><td>Clique, digite parte do nome e marque. Com UF escolhida, só mostra municípios dela.</td></tr>
+        <tr><td class="c">4</td><td><b>BR</b></td><td>Clique e marque uma ou mais rodovias. Também se restringe à UF.</td></tr>
+        <tr><td class="c">5</td><td><b>VMDA</b></td><td>Arraste as duas bolinhas ou digite mínimo e máximo. Ex.: só vias acima de 20.000 veículos/dia.</td></tr>
+      </table>
+      <div>
+        <p><span class="pin i">6</span><b>Os três botões</b></p>
+        <ul>
+          <li><b>Limpar filtros</b>: apaga tudo e volta ao ano mais recente.</li>
+          <li><b>Limpar seleções dos gráficos e do mapa</b>: apaga só os cliques em gráficos e no mapa; mantém ano, UF, BR e VMDA.</li>
+          <li><b>Exportar relatório (PDF)</b>: monta um relatório do que está na tela (seção 4.9).</li>
+        </ul>
+        <p><span class="pin i">7</span><b>Filtros ativos</b>: uma etiqueta para cada filtro em uso, inclusive os feitos com clique em gráficos. Clique no <b>×</b> para remover só aquele filtro.</p>
+        <div class="aviso">Número estranho? Olhe primeiro a linha <b>Filtros ativos</b>: quase sempre há um filtro esquecido.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 -->
+  <section class="card" id="graficos">
+    <div class="eyebrow">4 · Corpo da aba Painel</div>
+    <h2>Cartões, gráficos e tabela</h2>
+    <div class="dica" style="font-size:.93rem"><b>Regra de ouro: todo gráfico é também um filtro.</b> Clique numa barra, fatia ou mês e o painel inteiro passa a mostrar só aquilo (o item fica laranja). Clique de novo para desfazer. Dá para marcar vários itens. Passe o mouse sobre qualquer barra ou fatia para ver o valor exato e o percentual.</div>
+    <div class="mock">
+      <div class="mock-cap">Réplica: o mês de março foi clicado e virou filtro.</div>
+      <div class="cardmini" style="max-width:520px">
+        <div class="sec">Acidentes por mês, com feridos e mortos</div><div class="sub">Ano 2025. Clique em um mês para filtrar.</div>
+        <div class="barras"><div class="off" style="height:70%"></div><div class="off" style="height:62%"></div><div class="sel" style="height:74%"></div><div class="off" style="height:66%"></div><div class="off" style="height:68%"></div><div class="off" style="height:60%"></div><div class="off" style="height:72%"></div><div class="off" style="height:76%"></div><div class="off" style="height:64%"></div><div class="off" style="height:70%"></div><div class="off" style="height:73%"></div><div class="off" style="height:88%"></div></div>
+        <div class="rot"><span>Jan</span><span>Fev</span><span>Mar</span><span>Abr</span><span>Mai</span><span>Jun</span><span>Jul</span><span>Ago</span><span>Set</span><span>Out</span><span>Nov</span><span>Dez</span></div>
+      </div>
+    </div>
+
+    <h3><span class="n">4.1</span>Cartões de indicadores</h3>
+    <div class="mock">
+      <div class="kpis">
+        <div class="k"><div><div class="kpi-l">Total de acidentes <i>ⓘ</i></div><div class="kpi-s">pessoas envolvidas · registros de pessoas</div></div><div class="kpi-v">NAc</div></div>
+        <div class="k"><div><div class="kpi-l">Soma do TAC PNCT <i>ⓘ</i></div><div class="kpi-s">soma de N acidentes</div></div><div class="kpi-v">TAc</div></div>
+        <div class="k lar"><div><div class="kpi-l">Soma do TSAC PNCT <i>ⓘ</i></div><div class="kpi-s">soma de N acidentes</div></div><div class="kpi-v">TSAc</div></div>
+      </div>
+    </div>
+    <p>Os três cartões resumem o recorte filtrado. Passe o mouse sobre o <b>ⓘ</b> de cada cartão para ler a definição.</p>
+
+    <div class="g2">
+      <div>
+        <h3><span class="n">4.2</span>Acidentes por mês, com feridos e mortos</h3>
+        <p>Barras roxas: acidentes de cada mês (escala da esquerda). Linhas: feridos e mortos (escala da direita). Clique num mês para filtrar. Clique nos nomes da legenda para esconder ou mostrar uma série.</p>
+        <h3><span class="n">4.3</span>Rodovias mais perigosas</h3>
+        <p>Ranking das BRs no recorte atual. Botões do cartão:</p>
+        <p><span class="seg"><span class="on">Acidentes</span><span>Feridos</span><span>Mortos</span></span> muda o critério. <span class="seg"><span class="on">Top 10</span><span>Top 20</span></span> muda quantas BRs aparecem.</p>
+        <p>Passe o mouse numa barra para ver posição, acidentes, feridos, mortos e soma do TSAc. Clique para filtrar a rodovia. BRs sem número informado ficam fora do ranking.</p>
+        <h3><span class="n">4.4</span>TAC e TSAC PNCT por mês</h3>
+        <p>Soma mensal do TAc (linha roxa) e do TSAc (linha laranja). Meses em que a laranja sobe muito em relação à roxa tiveram acidentes mais graves. Clique num mês para filtrar.</p>
+        <h3><span class="n">4.5</span>Acidentes por tipo de pista</h3>
+        <p>Simples, dupla e múltipla. <span class="seg"><span class="on">Decrescente</span><span>Crescente</span></span> muda a ordem. Clique numa barra para filtrar.</p>
+      </div>
+      <div>
+        <h3><span class="n">4.6</span>Fase do dia, dia da semana e severidade</h3>
+        <ul>
+          <li><b>Fase do dia</b> (rosca): pleno dia, anoitecer, plena noite, amanhecer.</li>
+          <li><b>Dia da semana</b>: barras de domingo a sábado.</li>
+          <li><b>Pessoas envolvidas por severidade</b>: ilesos, feridos leves, feridos graves, mortos e ignorados. Conta <b>pessoas</b>, não acidentes. Clicar em “Mortos” mostra só acidentes com pelo menos um morto.</li>
+        </ul>
+        <h3><span class="n">4.7</span>Pessoas e veículos envolvidos</h3>
+        <p>Bloco com quatro gráficos, abaixo de uma nota com o número de registros de pessoas no recorte.</p>
+        <ul>
+          <li><b>Tipo de veículo</b>: acidentes com pelo menos um veículo do tipo. Um acidente entre carro e moto entra nas duas barras.</li>
+          <li><b>Tipo de envolvimento</b>: condutor, passageiro, pedestre etc.</li>
+          <li><b>Faixa etária</b>: a coluna “0” indica, na maioria dos casos, idade não preenchida.</li>
+          <li><b>Sexo</b>: participação percentual.</li>
+        </ul>
+        <p>Clicar aqui filtra os acidentes que têm ao menos um veículo ou uma pessoa com aquela característica. Ex.: “Motocicleta” mostra os acidentes que envolveram ao menos uma moto.</p>
+      </div>
+    </div>
+
+    <h3><span class="n">4.8</span>Registros detalhados (tabela)</h3>
+    <div class="mock">
+      <div class="tbar" style="margin-bottom:8px"><div class="fl"><label>Pesquisar</label><div class="fake" style="color:var(--txt2)">Município, UF, BR, pista, fase do dia, id…</div></div><div class="fl"><label>Linhas por página</label><div class="fake" style="width:70px">50</div></div><div style="flex:1"></div><span class="btn">Exportar CSV</span><span class="btn">Exportar Excel</span></div>
+      <table class="minitbl"><tr><th>Data ▼</th><th>ID</th><th>UF</th><th>Município</th><th>BR</th><th>km</th><th>Tipo de pista</th><th>…</th><th>Peso UPS</th><th>TAC PNCT</th><th>TSAC PNCT</th></tr>
+        <tr class="sel"><td>dd/mm/aaaa</td><td>…</td><td>MG</td><td>(município)</td><td>381</td><td>…</td><td>Dupla</td><td>…</td><td>4</td><td>…</td><td>…</td></tr>
+        <tr><td>dd/mm/aaaa</td><td>…</td><td>MG</td><td>(município)</td><td>040</td><td>…</td><td>Simples</td><td>…</td><td>1</td><td>…</td><td>…</td></tr></table>
+    </div>
+    <ol class="passos">
+      <li>Digite em <b>Pesquisar</b> um município, UF, BR, tipo de pista, fase do dia ou o ID do acidente.</li>
+      <li>Clique no nome de uma coluna para ordenar; clique de novo para inverter (▲ ▼).</li>
+      <li>Escolha <b>Linhas por página</b> (25 a 250) e use <b>‹ Anterior / Próxima ›</b>.</li>
+      <li>Clique numa linha para filtrar o painel pelo município daquele acidente.</li>
+      <li><b>Exportar CSV</b> ou <b>Exportar Excel</b> baixa os acidentes filtrados. O Excel aceita até cerca de 1 milhão de linhas; acima disso, use CSV.</li>
+    </ol>
+
+    <h3><span class="n">4.9</span>Tela cheia, imagem e relatório em PDF</h3>
+    <div class="g2">
+      <div>
+        <div class="mock" style="padding-top:14px">
+          <div class="cardmini" style="padding-right:80px"><div class="sec">Acidentes por tipo de pista</div><div class="sub">Clique em uma barra para filtrar.</div><span class="icob" style="right:40px">⤓</span><span class="icob" style="right:8px">⛶</span></div>
+        </div>
+        <ul>
+          <li><b>⛶</b> expande o gráfico ou o mapa para a tela inteira. Feche com <b>✕</b> ou com a tecla <b>Esc</b>.</li>
+          <li><b>⤓</b> salva o gráfico ou o mapa como imagem PNG, já com título, filtros e legenda. A imagem sai sempre no tema claro.</li>
+        </ul>
+      </div>
+      <div>
+        <p><b>Relatório completo em PDF</b></p>
+        <ol class="passos">
+          <li>Aplique os filtros que quiser.</li>
+          <li>Clique em <span class="btn cta">Exportar relatório (PDF)</span>. Abre uma prévia com mapa, gráficos, filtros usados e textos explicativos.</li>
+          <li>Clique em <span class="btn cta">Baixar PDF</span> e, na janela de impressão, escolha <b>Salvar como PDF</b>.</li>
+          <li>Clique em <span class="btn">Fechar</span> para voltar ao painel.</li>
+        </ol>
+        <p style="font-size:.85rem;color:var(--txt2)">Se a prévia avisar que o mapa ainda não carregou, feche, espere alguns segundos e tente de novo.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 -->
+  <section class="card" id="mapa">
+    <div class="eyebrow">5 · Distribuição territorial dos acidentes</div>
+    <h2>O mapa</h2>
+    <p>O mapa pinta cada município conforme o número de acidentes no recorte: <b>quanto mais escuro, mais acidentes</b>. As rodovias federais aparecem como linhas vermelhas por cima. Ao mudar ano, UF, município ou BR, o mapa se reenquadra sozinho.</p>
+    <div class="mock">
+      <div class="mock-cap">Réplica dos controles do mapa. Os números laranja correspondem à lista ao lado.</div>
+      <div class="g2">
+        <div class="mapbox">
+          <svg viewBox="0 0 400 250" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <g stroke="#fff" stroke-width="1.5">
+              <path d="M40 60 L120 40 L150 100 L90 130 Z" fill="#E7DAEB"/><path d="M120 40 L220 30 L230 90 L150 100 Z" fill="#B48AC4"/>
+              <path d="M220 30 L330 50 L320 120 L230 90 Z" fill="#E7DAEB"/><path d="M90 130 L150 100 L190 170 L110 200 Z" fill="#8443B2"/>
+              <path d="M150 100 L230 90 L250 160 L190 170 Z" fill="#65266D" stroke="#FF834F" stroke-width="3"/><path d="M230 90 L320 120 L300 200 L250 160 Z" fill="#B48AC4"/>
+              <path d="M110 200 L190 170 L250 160 L300 200 L200 240 Z" fill="#D4BEDC"/>
+            </g>
+            <path d="M20 180 C120 150 200 140 390 60" stroke="#D7191C" stroke-width="3" fill="none"/>
+            <rect x="248" y="88" width="46" height="16" rx="3" fill="#D7191C" stroke="#fff"/><text x="271" y="100" font-size="10.5" font-weight="700" fill="#fff" text-anchor="middle" font-family="Exo,sans-serif">BR-381</text>
+          </svg>
+          <div class="zoom"><div><span>+</span><span>−</span></div><div style="font-size:15px">⤢</div><div style="color:#B3261E">✕</div></div>
+          <span class="pin" style="left:46px;top:14px">1</span><span class="pin" style="left:46px;top:70px">2</span><span class="pin" style="left:46px;top:104px">3</span><span class="pin" style="left:200px;top:120px">4</span>
+        </div>
+        <div style="position:relative">
+          <span class="pin" style="left:-10px;top:-8px">5</span>
+          <div class="lyr">
+            <div class="h"><b>Camadas</b><span class="t">–</span></div>
+            <div class="g">Mapa de fundo</div>
+            <div class="r"><span class="rb on"></span> Ruas</div>
+            <div class="r"><span class="rb"></span> Satélite com rótulos</div>
+            <div class="s"><i></i>80%</div>
+            <div class="g">Camadas temáticas</div>
+            <div class="r"><span class="cb on"></span> Municípios (acidentes)</div><div class="s"><i></i>80%</div>
+            <div class="r"><span class="cb on"></span> Rodovias (SNV 2024.01)</div><div class="s"><i></i>80%</div>
+            <div class="r sub2"><span class="cb on"></span> Nomes das BRs (ao aproximar)</div>
+            <div class="r"><span class="cb on"></span> Limites estaduais</div><div class="s"><i></i>80%</div>
+          </div>
+        </div>
+      </div>
+      <div class="mleg" style="position:relative"><span class="pin i">6</span><span>Acidentes por município:</span><span><i style="background:#E7DAEB"></i>faixa 1</span><span><i style="background:#D4BEDC"></i>faixa 2</span><span><i style="background:#B48AC4"></i>faixa 3</span><span><i style="background:#8443B2"></i>faixa 4</span><span><i style="background:#65266D"></i>faixa 5</span><span style="margin-left:12px"><i style="background:#D7191C;height:3px"></i>Rodovias (SNV)</span></div>
+    </div>
+    <div class="g2">
+      <table>
+        <tr><th>#</th><th>Controle</th><th>O que faz</th></tr>
+        <tr><td class="c">1</td><td><b>+ / −</b></td><td>Aproxima e afasta. A roda do mouse faz o mesmo; clique e arraste para mover.</td></tr>
+        <tr><td class="c">2</td><td><b>⤢</b></td><td>Volta a enquadrar todos os municípios exibidos.</td></tr>
+        <tr><td class="c">3</td><td><b>✕</b> (vermelho)</td><td>Aparece quando há municípios selecionados e limpa a seleção.</td></tr>
+        <tr><td class="c">4</td><td><b>Município selecionado</b></td><td>Clique num município para filtrar o painel; o contorno fica laranja. Clique de novo para desmarcar. Dá para marcar vários.</td></tr>
+      </table>
+      <div>
+        <p><span class="pin i">5</span><b>Painel de camadas.</b> Começa recolhido no canto superior direito: clique no <b>+</b> para abrir e no <b>–</b> para fechar. Escolha o fundo (<b>Ruas</b> ou <b>Satélite com rótulos</b>) e ligue ou desligue municípios, rodovias, nomes das BRs e limites estaduais. Cada camada tem uma barra de <b>opacidade</b>: baixar a dos municípios deixa ver o satélite por baixo das cores.</p>
+        <p><span class="pin i">6</span><b>Legenda.</b> Cinco faixas de cor, recalculadas a cada filtro. A mesma cor pode valer 50 acidentes num recorte e 500 em outro: leia sempre os números da legenda.</p>
+        <p><b>Passe o mouse</b> sobre um município para ver nome, UF, código IBGE, acidentes (e % do recorte), TAc, TSAc, pessoas e mortos. Sobre uma rodovia, para ver a BR, a UF, a situação, quem administra e se é concessão federal.</p>
+      </div>
+    </div>
+    <div class="aviso">Acidentes sem município associado não aparecem no mapa, mas entram nos cartões e gráficos. Uma nota abaixo do mapa informa quantos são.</div>
+  </section>
+
+  <!-- 6 -->
+  <section class="card" id="receitas">
+    <div class="eyebrow">6 · Na prática</div>
+    <h2>Receitas rápidas</h2>
+    <p>Cada receita parte do painel limpo. Na dúvida, clique antes em <span class="btn">Limpar filtros</span>.</p>
+    <div class="g2">
+      <div class="ind">
+        <h3>Quais municípios de um estado têm mais acidentes?</h3>
+        <ol class="passos"><li>Escolha o <b>Ano</b>.</li><li>Em <b>UF</b>, marque o estado.</li><li>No mapa, os municípios mais escuros concentram mais acidentes. Passe o mouse para ver os números.</li><li>Para uma lista, ordene a tabela por <b>Município</b> ou exporte em Excel.</li></ol>
+      </div>
+      <div class="ind">
+        <h3>Qual BR é mais perigosa no meu estado, considerando o tráfego?</h3>
+        <ol class="passos"><li>Escolha o <b>Ano</b> e a <b>UF</b>.</li><li>Em <b>Rodovias mais perigosas</b>, alterne entre <b>Mortos</b> e <b>Acidentes</b>.</li><li>Passe o mouse nas barras e compare a <b>Soma TSAC PNCT</b>. BR com menos acidentes mas TSAc alto tem risco elevado para o tráfego que recebe.</li></ol>
+      </div>
+      <div class="ind">
+        <h3>Como está um município específico?</h3>
+        <ol class="passos"><li>Em <b>Município</b>, digite o nome e marque, ou clique nele no mapa.</li><li>Leia os cartões e os gráficos de mês, dia da semana e fase do dia.</li><li>Clique em <b>Exportar relatório (PDF)</b> para levar tudo num documento.</li></ol>
+      </div>
+      <div class="ind">
+        <h3>Acidentes com motos à noite</h3>
+        <ol class="passos"><li>Em <b>Tipo de veículo</b>, clique em <b>Motocicleta</b>.</li><li>Em <b>Fase do dia</b>, clique em <b>Plena noite</b>.</li><li>Confira em <b>Filtros ativos</b> se os dois aparecem.</li></ol>
+      </div>
+      <div class="ind">
+        <h3>Comparar dois anos</h3>
+        <p>O painel mostra um ano por vez. Anote os números (ou exporte o relatório), troque o <b>Ano</b> e repita. Como 2026 vai só até outubro, para comparar clique em janeiro a outubro no gráfico mensal dos outros anos.</p>
+      </div>
+      <div class="ind">
+        <h3>Só trechos de alto tráfego · gráfico para apresentação</h3>
+        <p>Em <b>VMDA</b>, digite um mínimo (ex.: 20000): o painel passa a considerar só trechos com pelo menos esse tráfego.</p>
+        <p>Para levar um gráfico a uma apresentação, clique no <b>⤓</b> dele: o PNG já sai com título, filtros e legenda.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7 -->
+  <section class="card" id="cuidados">
+    <div class="eyebrow">7 · Antes de concluir</div>
+    <h2>Cuidados na leitura e glossário</h2>
+    <div class="g2">
+      <div>
+        <h3>Cuidados</h3>
+        <ul>
+          <li><b>2026 é um ano parcial</b> (até outubro). Não compare o total de 2026 com anos completos.</li>
+          <li><b>Confira “Filtros ativos”</b> antes de concluir ou exportar.</li>
+          <li><b>Pessoas não são acidentes.</b> Severidade, envolvimento, faixa etária e sexo contam pessoas; os cartões e a maioria dos gráficos contam acidentes.</li>
+          <li><b>Os gráficos de pessoas contam perfis distintos.</b> Duas pessoas com mesmo envolvimento, idade e sexo no mesmo acidente viram um só registro.</li>
+          <li><b>Um acidente pode entrar em mais de uma barra</b> do gráfico de tipo de veículo.</li>
+          <li><b>As cores do mapa mudam de escala a cada filtro.</b></li>
+          <li><b>Use TAc e TSAc para comparar risco</b> e o número de acidentes para dimensionar volume.</li>
+          <li><b>Não há distinção entre rodovias públicas e concedidas</b> nos indicadores. A concessão aparece só ao passar o mouse sobre a rodovia no mapa.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Glossário</h3>
+        <table>
+          <tr><th>Termo</th><th>Significado</th></tr>
+          <tr><td><b>BR</b></td><td>Rodovia federal, identificada pelo número</td></tr>
+          <tr><td><b>cd_mun</b></td><td>Código IBGE do município do acidente</td></tr>
+          <tr><td><b>NAc</b></td><td>Número absoluto de acidentes</td></tr>
+          <tr><td><b>PILT</b></td><td>Plataforma de Infraestrutura em Logística de Transportes, autora do estudo</td></tr>
+          <tr><td><b>PNCT</b></td><td>Plano Nacional de Contagem de Tráfego (DNIT): fornece VMDA e extensão dos trechos</td></tr>
+          <tr><td><b>PRF</b></td><td>Polícia Rodoviária Federal, fonte dos registros</td></tr>
+          <tr><td><b>SNV</b></td><td>Sistema Nacional de Viação (DNIT): malha de rodovias do mapa, versão 2024.01</td></tr>
+          <tr><td><b>TAc</b> (TAC PNCT)</td><td>Taxa de acidentes: acidentes em relação ao tráfego e à extensão</td></tr>
+          <tr><td><b>TSAc</b> (TSAC PNCT)</td><td>Taxa de severidade: TAc ponderada pela gravidade (UPS)</td></tr>
+          <tr><td><b>UF</b></td><td>Unidade da Federação</td></tr>
+          <tr><td><b>UPS</b></td><td>Unidade Padrão de Severidade: peso 13, 6, 4 ou 1</td></tr>
+          <tr><td><b>VMDA</b></td><td>Volume médio diário anual de veículos no trecho</td></tr>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <div class="gfim"><button class="btn" type="button" data-goto="pgIntro">← Voltar à Introdução</button><button class="btn cta" type="button" data-goto="pgPainel">Ir para o painel →</button><button class="btn" type="button" data-guia-pdf>Exportar guia (PDF)</button></div>
+  <div class="foot">Fonte dos dados do painel: Polícia Rodoviária Federal – Portal de Dados Abertos (2018 a out/2026) · Tráfego: PNCT (DNIT) · Malha rodoviária: SNV 2024.01 (DNIT) · Malha municipal: IBGE. Estudo desenvolvido pela Plataforma de Infraestrutura em Logística de Transportes – PILT. Guia referente à versão 5 do painel.</div>
+  </div>
   <div id="pgPainel" class="page">
 
   <div class="stick" id="stick">
@@ -1774,6 +2270,19 @@ async function iniciar() {
 window.PAINEL = {abrirRelatorio, textosRelatorio, get S() { return S; }, set S(v) { S = v; }, estadoPadrao, atualizar, contexto, AGG, kpis, get N() { return N; }, get NREC() { return NREC; }};
 iniciar();
 
+</script>
+<script>
+(function(){
+  document.addEventListener('click',function(e){ if(!e.target.closest('[data-guia-pdf]'))return;
+    var t=document.title; document.title='Guia_navegacao_painel_acidentes_v5'; document.body.classList.add('guia-print');
+    window.print(); setTimeout(function(){document.body.classList.remove('guia-print'); document.title=t;},800); });
+  window.addEventListener('afterprint',function(){document.body.classList.remove('guia-print');});
+  var links=[].slice.call(document.querySelectorAll('#gSum a'));
+  links.forEach(function(a){ a.addEventListener('click',function(ev){ ev.preventDefault(); var s=document.querySelector(a.getAttribute('href')); if(s) s.scrollIntoView({behavior:'smooth'}); }); });
+  window.addEventListener('scroll',function(){ var g=document.getElementById('pgGuia'); if(!g||!g.classList.contains('on'))return;
+    var k=0; links.forEach(function(a,i){ var s=document.querySelector(a.getAttribute('href')); if(s&&s.getBoundingClientRect().top<=140)k=i; });
+    links.forEach(function(a,i){a.classList.toggle('on',i===k);}); });
+})();
 </script>
 </body>
 </html>

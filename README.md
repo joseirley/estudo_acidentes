@@ -13,6 +13,7 @@ Painel interativo dos acidentes registrados pela Polícia Rodoviária Federal (P
 - Temas claro, escuro e alto contraste (a escolha fica salva no navegador).
 - Relatório com textos explicativos gerados a partir dos dados filtrados, com prévia e saída em PDF.
 - Tabela de acidentes com exportação em CSV e Excel.
+- Guia de navegação embutido (aba "Guia de navegação" ou botão no quadro "Como usar" da Introdução), com passo a passo de cada parte do painel, explicação de TAc e TSAc e exportação do guia em PDF.
 
 ## Fontes
 
